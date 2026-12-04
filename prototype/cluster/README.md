@@ -7,6 +7,26 @@ skips games already stored, so jobs can be stopped, resubmitted, or run on sever
 Limits seen in October 2026: `mit_normal` 12 hours per job, about 64 cores per user.
 `mit_preemptable` 2 days per job, on idle lab nodes (jobs may be stopped and requeued).
 
+## Quick path from Windows: copy and submit in one command
+
+`cluster/ship_to_orcd.ps1` packs the Python files and `cluster/` (no results), copies them with `scp`, unpacks
+them into `~/wargame/prototype` on Engaging (results already there are kept), creates `~/wargame-env` the first
+time, and submits the workers with `cluster/submit.sh`. Log in once at https://orcd-ood.mit.edu first (Duo).
+
+```
+.\cluster\ship_to_orcd.ps1 -User KERB                                        # learning + attack games, mit_normal, 64 workers each
+.\cluster\ship_to_orcd.ps1 -User KERB -Partition mit_preemptable -Workers 200
+.\cluster\ship_to_orcd.ps1 -User KERB -Experiments learn -Rounds 3           # three chained 12-hour rounds
+.\cluster\ship_to_orcd.ps1 -User KERB -Experiments attacks -Time 06:00:00
+.\cluster\ship_to_orcd.ps1 -User KERB -DryRun                                # print what it would do, contact nothing
+```
+
+`-Experiments` takes `learn` (`learn_experiments.py`, 7,600 games), `attacks` (`attack_experiments.py`, Red
+attacks by Blue design, 6,400 games) and `suite` (`experiments.py`). `-Partition` is any Slurm partition you can
+use; `mit_preemptable` jobs are submitted with `--requeue`. On Engaging, `bash cluster/submit.sh -p PARTITION -n
+WORKERS -r ROUNDS [-t TIME] learn attacks` does the submit step alone. Tables when the games are in:
+`RESULTS=results_w2 ~/wargame-env/bin/python learn_experiments.py tables` (or `attack_experiments.py tables`).
+
 ## One-time setup
 
 Log in once at https://orcd-ood.mit.edu (MIT Kerberos). This creates the account, and it also covers
