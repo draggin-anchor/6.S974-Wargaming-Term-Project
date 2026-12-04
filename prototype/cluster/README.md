@@ -14,12 +14,15 @@ them into `~/wargame/prototype` on Engaging (results already there are kept), cr
 time, and submits the workers with `cluster/submit.sh`. Log in once at https://orcd-ood.mit.edu first (Duo).
 
 ```
-.\cluster\ship_to_orcd.ps1 -User KERB                                        # learning + attack games, mit_normal, 64 workers each
-.\cluster\ship_to_orcd.ps1 -User KERB -Partition mit_preemptable -Workers 200
-.\cluster\ship_to_orcd.ps1 -User KERB -Experiments learn -Rounds 3           # three chained 12-hour rounds
-.\cluster\ship_to_orcd.ps1 -User KERB -Experiments attacks -Time 06:00:00
-.\cluster\ship_to_orcd.ps1 -User KERB -DryRun                                # print what it would do, contact nothing
+.\cluster\ship_to_orcd.ps1 -User KERB -Check     # copy, then preflight only: partition limit, environment, sbatch --test-only
+.\cluster\ship_to_orcd.ps1 -User KERB            # learning + attack games on pg_2.155: 64 workers, 6-hour jobs, 8 chained rounds
+.\cluster\ship_to_orcd.ps1 -User KERB -Partition mit_preemptable -Time 12:00:00 -Workers 200
+.\cluster\ship_to_orcd.ps1 -User KERB -DryRun    # print what it would do, contact nothing
 ```
+
+If PowerShell refuses to run scripts: `powershell -ExecutionPolicy Bypass -File .\cluster\ship_to_orcd.ps1 -User KERB`.
+A job stopped at its time limit loses only the game in progress; its claim goes stale after 2 hours and a later
+round plays it again. If the rounds end before every game is stored, run the script again: it continues.
 
 `-Experiments` takes `learn` (`learn_experiments.py`, 7,600 games), `attacks` (`attack_experiments.py`, Red
 attacks by Blue design, 6,400 games) and `suite` (`experiments.py`). `-Partition` is any Slurm partition you can

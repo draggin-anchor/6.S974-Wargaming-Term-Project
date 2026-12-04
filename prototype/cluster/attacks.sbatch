@@ -7,12 +7,12 @@
 #   sbatch --array=0-199 -p mit_preemptable --requeue cluster/attacks.sbatch     # idle lab nodes
 #   RESULTS=results_w2 python3 attack_experiments.py plan                        # progress
 #SBATCH -J wgattack
-#SBATCH -p mit_normal
+#SBATCH -p pg_2.155
 #SBATCH -c 1
 #SBATCH --mem=2G
-#SBATCH -t 12:00:00
+#SBATCH -t 06:00:00
 #SBATCH -o logs/%x_%A_%a.out
 module load miniforge 2>/dev/null || true
 source ~/wargame-env/bin/activate
 export RESULTS=${RESULTS:-results_w2}
-python3 attack_experiments.py worker
+python3 attack_experiments.py worker ${STALE_HOURS:-2}
