@@ -1,0 +1,33 @@
+% !TEX root = updates.tex
+\begin{addblock}
+\subsection{Contested conditions: Red attacks against each Blue design}\label{sec:res-attacks}
+\textbf{Attacks:} \emph{Jamming} halves Blue's detection in the region where Red is strongest, for periods 20--40.
+In a \emph{blockade}, Red keeps a coast guard detachment asserting at SCB, and Blue cannot transit edges at SCB or STS
+while Red's coast guard asserts there. \emph{Deception} adds two false Red contacts to Blue's picture each period.
+\textbf{Setup:} Red plays MIP-BR. Blue plays MIP-BR or the moderate rule, with $\varepsilon=0.15$ for both, in nominal
+weather. Every combination of design (D0--D3) and attack (or none) gets the same 200 seeds, 6{,}400 games in all. Effects
+are paired: each game is compared with the same seed without the attack, or with D0 under the same attack.
+\texttt{results\_w2/attacks.md} has the full tables.
+
+\textbf{Deception is the only attack that hurts, and it hurts the optimizer most.} It costs MIP-BR Blue about $100$
+(s.e.\ $7$--$10$) in every design. Red gains $100$--$134$, and Blue's control falls from $-0.15$ to $-0.21$. The MIP takes
+its picture at face value, so phantom Red ships make zones look more costly to contest. The moderate rule depends less
+on counts and loses about $30$. No design reduces the loss (Figure~\ref{fig:attacks}). D2 detects more, but new false
+contacts arrive every period. \emph{Jamming} has no detectable effect (all changes within $\pm7$, s.e.\ $3$--$9$). It
+covers 21 of 180 periods in one region. As coded, the \emph{blockade} helps both sides. It ties Red's coast guard to
+SCB and lowers war (MIP-BR Blue, D0: $0.30$ to $0.20$). Blue gains $7$--$18$ (MIP-BR) or $38$--$54$ (moderate), and Red gains
+$53$--$74$ against MIP-BR Blue. An attacker that reacts to Blue is still needed to make the blockade a real threat.
+
+\textbf{The design ranking holds under attack.} D3 is best against both Blue policies in all four conditions. For MIP-BR
+Blue it beats D0 by $17$--$27$ (s.e.\ $7$) and cuts war from $0.20$--$0.30$ to $0.07$--$0.12$. Its worst case, $-488$
+under deception, beats D0's $-515$. D3 also helps Red, by $40$--$60$, since it halves both sides' hazards. D1 and D2 trail D0
+by about their redesign costs (D1 $8$--$15$, D2 $16$--$28$, against discounted costs of about $15$ and $24$). They gain
+nothing under any attack, including jamming and deception, which D2's sensing was meant to counter. For the moderate
+rule the pattern is the same: D3 is up $6$--$16$, and D1 and D2 are down $4$--$26$.
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.95\textwidth]{figures/attacks.png}
+\caption{Change in Blue's payoff from each Red attack, by Blue design, paired against the same seeds with no attack
+(Red MIP-BR, 200 games per bar). Bars: one standard error of the paired difference.}\label{fig:attacks}
+\end{figure}
+\end{addblock}

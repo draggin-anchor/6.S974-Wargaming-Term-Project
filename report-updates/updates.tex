@@ -373,6 +373,7 @@ penalized at 1000 per unit, lets the program exceed the cap by only that amount,
 
 \input{mipflow.tex}
 \input{hidden.tex}
+\input{learning.tex}
 
 \subsection{The template game and the policies we compare}\label{sec:policies}
 \textbf{Template game:} the full game has far too many strategies to solve for an equilibrium directly, so we
@@ -410,7 +411,7 @@ hazards are halved, which helps Red as much as Blue. Costs $\zeta_D$ are in Tabl
 only path to war, beliefs are last-seen counts, and best responses look one period ahead. \add{Oilers follow a fixed
 rule and cannot be targeted, maintenance takes place only at home ports, and engineering casualties are independent
 from ship to ship. When the level is hidden, policies act on the current belief one period ahead and do not plan to
-learn about the level.}
+learn about the level. Learners hold independent Beta beliefs per zone and do not model the opponent as a learner.}
 
 %======================================================================
 \section{Preliminary results}
@@ -421,6 +422,8 @@ sums over 180 periods instead of 60, so they are larger in size than in Workshop
 
 \input{results.tex}
 \input{results_hidden.tex}
+\input{results_learning.tex}
+\input{results_attacks.tex}
 
 %======================================================================
 \section{Prototype}

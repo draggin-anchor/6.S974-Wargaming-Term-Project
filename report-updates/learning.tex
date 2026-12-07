@@ -1,0 +1,26 @@
+% !TEX root = updates.tex
+\begin{addblock}
+\subsection{Learning about the opponent's behavior}\label{sec:learning}
+Here each side learns how assertive the other is (\texttt{learning.py}). The escalation level is seen again.
+\textbf{Types:} side $j$ has a type $\theta_j=(\theta_{j,v})_{v\in\C}$, with $\theta_{j,v}=\Pr(p_{j,v}=\As\mid j$ has ships at $v)$.
+It works like standing rules of engagement: each period $j$'s posture at an occupied zone is drawn from $\theta_{j,v}$,
+and its movements come from the best-response MIP. We use two Red types. R\_south asserts most at SCB and STS
+($0.8$, $0.7$) and R\_north at SEN and MIY ($0.8$, $0.7$). Blue's type puts $0.2$--$0.5$ in every zone.
+\textbf{Observation:} posture is seen only on scene. $i$ sees $p_{j,v}$ only when its own ships are at $v$ (under D2,
+also next to $v$). Satellite detection is raised to $0.25$.
+\textbf{Belief:} $i$ holds $\theta_{j,v}\sim\mathrm{Beta}(a_v,b_v)$ for each zone and adds each sighting by Bayes' rule:
+$a_v\mathrel{+}=\#\{\text{assert seen}\}$, $b_v\mathrel{+}=\#\{\text{patrol seen}\}$. The prior is flat, $\mathrm{Beta}(1,1)$, or
+\emph{pess\_south}: Blue fears the South, with $\mathrm{Beta}(4,1)$ at SCB, STS and PAR.
+\textbf{Choice rules:} a rule turns the belief into the rate $q_v$ that the MIP of \S\ref{sec:mip} uses. In the MIP,
+option values and risks are averaged over the opponent's posture, $(1-q_v)\,a(\cdot\mid\Pt)+q_v\,a(\cdot\mid\As)$.
+\emph{Myopic} uses the posterior mean. \emph{Committed} uses the same mean but keeps at least one ship in every
+reachable zone for the first 20 periods. \emph{Thompson} draws one $q_v$ from the posterior per zone per period.
+\emph{Optimistic} uses $\max\{0,\,\hat\theta_v-\sqrt{2\ln t/n_v}\}$, the lower confidence bound: a low rate is good
+news for the learner. \emph{Oracle} uses the opponent's true $\theta$.
+\textbf{Regret:} each period we solve the MIP twice on the same state, once with $q=\theta_j$ (the oracle's plan) and
+once with the learner's $q$. Regret is how much less the learner's plan is worth than the oracle's, with both valued
+under the true $\theta_j$. It holds the opponent's plan fixed, so it measures how well $i$ estimates $\theta_j$,
+not how $j$ responds.
+\textbf{Misspecified case:} in a second setting the MIP chooses posture as before, so no fixed $\theta$ describes the
+opponent and the Beta belief is the wrong model.
+\end{addblock}

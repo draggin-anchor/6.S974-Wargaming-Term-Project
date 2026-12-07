@@ -1,0 +1,42 @@
+% !TEX root = updates.tex
+\begin{addblock}
+\subsection{Learning: what knowing Red's assertiveness is worth}\label{sec:res-learning}
+These runs use the learning game of \S\ref{sec:learning}. Both sides use MIP movements and typed postures, nominal
+weather and $T=180$, with 200 seeds per setup: 7{,}599 games over 38 setups, one game short. Full tables are in
+\texttt{results\_w2/learning.md}, made by \texttt{w2\_results.py}.
+
+\textbf{Beliefs converge, and accuracy is not the bottleneck.} Blue makes about 880 on-scene sightings a year. With a
+flat prior, its posterior mean is within $0.05$--$0.06$ of Red's true rate in the South. Among the reasonable rules,
+the rule barely changes Blue's payoff (Figure~\ref{fig:learning}, flat prior, both Red types pooled, 400 games per bar).
+Against a Red using the same rule, Blue gets $-429$ (myopic), $-410$ (committed) and $-425$ (Thompson), with s.e.\
+about $5$. Committed is best by 15--20. The \emph{oracle}, which knows Red's true rates, gets $-446$, no better
+than the learners. War stays at $0.13$--$0.16$ in all of these pairs. Regret per period is under one point
+(myopic $0.4$, committed $0.7$, Thompson $0.8$).
+
+\textbf{A pessimistic prior is a learning trap that costs little.} With the pess\_south prior, a myopic or Thompson Blue
+expects trouble in the South, sends fewer ships there and so sees less. Its error at SCB, STS and PAR stays at $0.13$--$0.15$
+after a year, against $0.06$--$0.07$ for committed Blue. The commitment period removes the trap, and so does D2, which
+reports posture next to Blue's ships: 1{,}043 sightings, error $0.04$. The trap moves Blue's payoff by less than one
+standard error (myopic, R\_south: $-438$ flat, $-436$ pessimistic). D2 costs Blue about 20 (from $-436$ to $-458$), about
+its redesign cost $\zeta_{D2}$ summed over the discounted year (about 24). Better information about Red's rates does not pay
+for itself here.
+
+\textbf{Underestimating the opponent works like a commitment: it pays against a cautious learner, and it is ruinous when
+both sides do it.} The optimistic rule assumes the least assertive Red that the data allow. Against a Thompson Red, it
+gives Blue $-211$ instead of about $-420$, raises Blue's control from $-0.17$ to $-0.05$ and cuts Red's payoff from about
+$415$ to $184$. War barely changes ($0.17$ against $0.15$). Our reading is that the optimistic Blue's MIP sees little risk
+and keeps more ships in contact, and Red's MIP stays within its own risk budget by giving way. This is the game of
+chicken from Workshop~1, now played out in movements. When both sides are optimistic, war rises to $0.41$ and both lose:
+Blue $-458$, Red $302$. Regret marks optimistic Blue as by far the worst learner ($11$--$18$ per period) even when it
+does best. Regret holds Red's plan fixed and so misses Red's response.
+
+\textbf{Under the wrong model the rule matters even less.} When the MIP chooses posture (no fixed $\theta$), Blue earns
+$-357$ to $-367$ with myopic, committed or Thompson, and war is $0.04$--$0.08$. Optimistic, played by both sides, again
+does worst: Blue $-470$, war $0.25$.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{figures/learning.png}
+\caption{Learning game (flat prior, R\_south and R\_north pooled, 400 games per bar). Blue's choice rule against a Red
+using the same rule (blue) or Thompson sampling (orange). Bars: one standard error.}\label{fig:learning}
+\end{figure}
+\end{addblock}
