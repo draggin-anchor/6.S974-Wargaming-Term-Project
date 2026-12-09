@@ -1,0 +1,88 @@
+% Shared source of final.tex (clean) and final-marked.tex (new text in green). Build either of those, not this file.
+\documentclass[10pt,twocolumn]{article}
+\setlength{\columnsep}{0.22in}
+\renewcommand{\dbltopfraction}{0.9}\renewcommand{\topfraction}{0.9}\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.08}\renewcommand{\dblfloatpagefraction}{0.85}\renewcommand{\floatpagefraction}{0.85}
+\setcounter{dbltopnumber}{2}\setcounter{topnumber}{2}\setcounter{totalnumber}{4}
+\setlength{\dbltextfloatsep}{6pt}
+\usepackage[margin=0.6in]{geometry}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{mathptmx}
+\DeclareMathAlphabet{\mathcal}{OMS}{cmsy}{m}{n}% keep Computer Modern calligraphic letters
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\usepackage[font=footnotesize,skip=2pt]{caption}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage[round]{natbib}
+\usepackage{titlesec}
+\usepackage{xurl}
+% Text added for the final report: green in final-marked.pdf, black in final.pdf
+\definecolor{newgreen}{RGB}{0,135,60}
+\ifmarked
+  \DeclareRobustCommand{\new}[1]{\ifmmode{\color{newgreen}#1}\else\leavevmode{\color{newgreen}#1}\fi}
+  \newenvironment{newtext}{\color{newgreen}}{}
+\else
+  \DeclareRobustCommand{\new}[1]{#1}
+  \newenvironment{newtext}{}{}
+\fi
+\setlist{nosep,leftmargin=*}
+\ifmarked % a footer note instead of a box, so both copies break pages at the same places
+\makeatletter
+\renewcommand{\ps@plain}{\let\@mkboth\@gobbletwo\let\@oddhead\@empty\let\@evenhead\@empty
+  \def\@oddfoot{\rlap{\footnotesize\color{newgreen}Marked copy: green text was added for the final report. Clean copy: \texttt{final.pdf}}\hfil\thepage\hfil}%
+  \let\@evenfoot\@oddfoot}
+\makeatother
+\pagestyle{plain}
+\fi
+\titlespacing*{\section}{0pt}{5pt}{2pt}
+\titlespacing*{\subsection}{0pt}{3pt}{1pt}
+\titlespacing*{\paragraph}{0pt}{3pt}{6pt}
+\setlength{\parskip}{1pt}
+\setlength{\parindent}{0pt}
+\setlength{\textfloatsep}{6pt}
+\setlength{\floatsep}{6pt}
+\setlength{\intextsep}{6pt}
+
+\newcommand{\I}{\mathcal{I}}
+\newcommand{\V}{\mathcal{V}}
+\newcommand{\E}{\mathcal{E}}
+\newcommand{\C}{\mathcal{C}}
+\newcommand{\K}{\mathcal{K}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\1}{\mathbf{1}}
+\newcommand{\B}{\mathsf{B}}
+\newcommand{\Rd}{\mathsf{R}}
+\newcommand{\As}{\mathrm{A}}
+\newcommand{\Pt}{\mathrm{P}}
+
+\title{\vspace{-3.2em}\textbf{Gray-Zone Maritime Control in the First Island Chain:\\ A Networked Escalation Game}\\[2pt]
+\large \new{Final Report (Workshop 2)}}
+\author{Sean Bowman, Tate Murphy, Matthew Newell\\
+\small 6.S974/2.S988/1.S980 Games, Learning, and Security, Fall 2026}
+\date{\vspace{-2.9em}}
+
+\begin{document}
+\maketitle
+\input{sec1_setting.tex}
+\input{sec2_literature.tex}
+\input{sec3_formulation.tex}
+\input{sec4_solution.tex}
+\input{sec5_learning.tex}
+\input{sec6_contested.tex}
+\input{sec7_design.tex}
+\input{sec8_prototype.tex}
+\input{sec9_conclusion.tex}
+\input{references.tex}
+
+\clearpage
+\appendix
+% appendix tables and figures are numbered A1, A2, ...
+\setcounter{table}{0}\renewcommand{\thetable}{A\arabic{table}}\renewcommand{\theHtable}{A\arabic{table}}
+\setcounter{figure}{0}\renewcommand{\thefigure}{A\arabic{figure}}\renewcommand{\theHfigure}{A\arabic{figure}}
+\input{appendix.tex}
+
+\end{document}

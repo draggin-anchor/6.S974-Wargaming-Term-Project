@@ -1,0 +1,177 @@
+% !TEX root = final.tex
+%======================================================================
+\section{\new{Solution approach}}\label{sec:solution}
+%======================================================================
+\begin{newtext}
+\textbf{How we analyze the game, and why this fits:} the full game cannot be solved for an equilibrium directly. Each
+side moves 29 to 57 game ships over 17 nodes every period and sees only part of the other fleet. We therefore work at
+two levels. (i) An exact one-period best response, \emph{MIP-BR} (\S\ref{sec:mip}), scales to the full fleets and keeps
+the movement, endurance and risk constraints. (ii) A small strategic-form \emph{template game} (\S\ref{sec:policies})
+is solved exactly for dominance, Nash, maximin and correlated equilibria. We then compare the resulting policies by
+simulation on common seeds (\S\ref{sec:template-res}--\S\ref{sec:rq2}).
+\end{newtext}
+
+\subsection{How a player decides: the best-response MIP with a risk budget}\label{sec:mip}
+Our main decision rule, \emph{MIP-BR}, is a best response to the opponent's believed positions that caps incident
+risk, written as a mixed-integer program and solved with Gurobi each period. It takes as given its beliefs
+$\hat x_{-i}$, the sea state, $\ell^t$, its own ships, and, in each zone, the opponent posture it saw on its last
+detection there (patrol if never detected). Forced-return ships are fixed ($\bar x_{k,v}$, by destination).
+
+\textbf{Decision variables:} $y_{j,w}\in\{0,1\}$ is 1 if free ship $j$ goes to node $w$ (only moves allowed by
+\S\ref{sec:actions}). Control and incident risk are nonlinear in ship counts, so we list every count a zone could
+end up with. Option $b_{v,(n,p)}\in\{0,1\}$ is 1 if the player will have $n=(n_k)_{k\in\K_i}$ hulls in zone $v$ with posture
+$p$. Each option's value and risk are computed in advance, which keeps the program linear.
+
+\textbf{Value of an option:}\vspace{-4pt}
+\[
+a_v(n,p)=V^i_v\,\beta\,\sigma_i\phi_v(n,p)-\Lambda\,\rho_v(n,p),
+\]
+with $\phi_v,\rho_v$ (\S\ref{sec:dynamics}) at believed opponent positions. Here
+$\beta=\lambda/(1-\delta(1-\lambda))\approx0.96$ is the discounted effect
+on control of one period of balance, and $\Lambda$ is the incident price.
+
+\textbf{The program:}
+\begin{align*}
+\max_{y,\,b}\ \ &\textstyle\sum_{v\in\C}\sum_{(n,p)}a_v(n,p)\,b_{v,(n,p)}\\[-2pt]
+&\textstyle\quad-\gamma\sum_{j}\sum_{w\ne\text{loc}(j)}y_{j,w}-1000\,\xi\\
+\text{s.t.}\ \ &\textstyle\sum_w y_{j,w}=1\quad\forall j&&\text{(a)}\\
+&\textstyle\sum_{j}\sum_{w\ne\text{loc}(j)}y_{j,w}\le F_i-\text{(forced moves)}&&\text{(b)}\\
+&\textstyle\sum_{(n,p)}b_{v,(n,p)}=1\quad\forall v&&\text{(c)}\\
+&\textstyle\sum_{(n,p)}n_k\,b_{v,(n,p)}=\bar x_{k,v}+\sum_{j\text{ of type }k}y_{j,v}\ \ \forall v,k&&\text{(d)}\\
+&\textstyle\sum_{v\in\C}\sum_{(n,p)}\rho_v(n,p)\,b_{v,(n,p)}\le\varepsilon_i\,(1-\ell^t/L)+\xi&&\text{(e)}\\
+&y,\,b\ \text{binary},\ \xi\ge0.
+\end{align*}
+The objective is control value $-$ incident cost $-$ fuel cost. (a) Each free ship gets one destination. (b) Movement
+budget. (c) One option per zone. (d) The option matches the moves. (e) Escalation-risk budget.
+
+\textbf{The escalation-risk budget:} the left side of (e) is the expected number of incidents this
+period. The cap $\varepsilon_i$ shrinks to zero as $\ell$ approaches war and defines the feasible region, the
+allocations the player considers safe enough. The proposal's conservative, moderate and aggressive commanders become
+three budgets (Table~\ref{tab:params}), and RQ1 varies $\varepsilon_i$. A ship on forced return may have to pass through
+a zone the opponent occupies. That risk cannot be avoided, and near war it can exceed the cap. The slack $\xi\ge0$,
+penalized at 1000 per unit, lets the program exceed the cap by only that amount, so it always has a solution.
+
+\textbf{\new{Scaling to the multinational fleets}:} listing every count vector does not scale to eight Blue ship types (about $8\times10^7$
+options in one zone). We therefore write the moves as integer flows $f_{g,w}$ of interchangeable ships and index the
+options by navy and coast guard strength levels $(n,c)$ instead of counts $n$. The objective and constraints are
+unchanged, and the program stays exact (Appendix~\ref{sec:mipflow}). A year of MIP-BR against MIP-BR takes 30 to 39
+minutes on one core.
+
+\subsection{The template game and the policies we compare}\label{sec:policies}
+\textbf{Template game:} each player picks one of 14 \emph{templates}, which pair one of seven ways to split
+two thirds (the share out of maintenance) of its fleet across North/Center/South (60/20/20, 40/40/20 or 34/33/33 percent and their permutations) with one
+posture (P or A) in all its zones. Ships are spread evenly within a region, Red's PLAN and CCG in proportion, and
+only whole ships are used, by largest-remainder rounding (Appendix~\ref{app:fleet}). If both kept their
+templates, control would settle at $c_v=\phi_v$ (set $c^{t+1}_v=c^t_v$ in \eqref{eq:control}), so a template
+pair's payoff is that settled control minus the incident cost, in calm seas at $\ell=1$:
+$M_i(a_\B,a_\Rd)=\sigma_i\textstyle\sum_{v\in\C}V^i_v\,\phi_v-\Lambda\sum_{v\in\C}\rho_v$. This gives a finite game $\Gamma=\langle\I,(S_i),(M_i)\rangle$ with $|S_i|=14$, which we analyze with iterated
+elimination of strictly dominated strategies (IESDS), pure-NE enumeration, and the maximin and correlated-equilibrium LPs.
+
+\textbf{Policies} \new{(compared in \S\ref{sec:rq2})}: \emph{Random} picks moves and postures at random, as a benchmark. \emph{Rule-based}
+(moderate commander) sends ships where value per unit of opponent strength is highest, asserts only where it believes
+it outnumbers the opponent and $\ell\le2$, then pulls back until its expected incidents fit $\varepsilon=0.15\,(1-\ell/L)$.
+\emph{Greedy} is a fast heuristic for the MIP (same objective and budget, no solver). \emph{MIP-BR}$(\varepsilon)$
+solves the MIP exactly. \emph{Equilibrium} plays its part of the pure NE of $\Gamma$ with the higher total payoff
+(our choice), steering free ships toward the template's split (more ships to a region's more valuable zones).
+\emph{Maximin} draws a template every three periods from its maximin mixed strategy of $\Gamma$. The two template policies switch to patrol when $\ell>3$ and drop
+assertions over their risk budget.
+
+\begin{newtext}
+\textbf{Simulation setup:} \S\ref{sec:template-res} is analytical. The simulations of \S\ref{sec:rq1}, \S\ref{sec:rq2},
+\S\ref{sec:weather} and \S\ref{sec:design-nominal} use 200 seeds for each of 62 configurations (12{,}400 one-year games).
+\end{newtext}
+Unless stated, Red plays MIP-BR with $\varepsilon_\Rd=0.15$ in nominal weather.
+
+\subsection{Template game and a small example: patrol or assert, and sustainable restraint}\label{sec:template-res}
+IESDS reduces $\Gamma$ from $14\times14$ to $3\times2$. Blue keeps the center/south split (20/40/40) with
+assert and the even split (34/33/33) with either posture. Red keeps only the center/south split, with either posture.
+There are two pure NE. The \emph{equilibrium} policy plays (Blue even split patrol, Red center/south assert),
+$(-22.96,\,16.60)$. The other is (Blue center/south assert, Red center/south patrol), $(-11.52,\,1.99)$. The
+welfare-maximizing correlated equilibrium puts all its weight on the first.
+
+Fixing these splits (Blue even, Red center/south), each side only chooses P or A. Normalized so (P,P) $=(0,0)$, the
+$2\times2$ sub-matrix of $\Gamma$ has (P,A) $=(-10.36,\,2.19)$, (A,P) $=(1.06,\,-11.22)$ and (A,A) $=(-11.33,\,-10.49)$
+(Blue, Red). For Red, asserting pays whatever Blue does ($2.19>0$ and $-10.49>-11.22$), so assert is a dominant strategy.
+Blue gains a little by asserting against a patroller ($G_\B=1.06$), but against an asserting Red it loses less by
+patrolling ($-10.36$ against $-11.33$). The unique NE is (P,A): Red asserts and Blue patrols. In Workshop 1 this game
+had two pure NE, (A,P) and (P,A), and a mixed NE. The change comes from the fleets. Red now has about $1.6$ times Blue's
+total strength, so it keeps control of a zone even when both sides assert.
+
+This also ends the Workshop 1 restraint argument. There, falling back to the one-shot equilibrium after any assertion
+was a threat that made mutual patrol a subgame perfect equilibrium. Now Red earns $2.19$ in the one-shot NE and
+$0$ under mutual patrol, so that threat costs Red nothing, and mutual patrol cannot be held this way.
+
+\new{\textbf{In the application:} a stronger Red has no reason to hold back in the zones it values, and Blue's best
+reply is presence without confrontation.}
+
+\subsection{RQ1: control versus war risk, and the risk-budget game}\label{sec:rq1}
+\begin{table}[!t]\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{l|ccc}
+\toprule
+$\B\backslash\Rd$ & cons.\ $0.05$ & mod.\ $0.15$ & aggr.\ $0.40$\\\midrule
+cons.\ $0.05$ & $-378,\ 496$ & $-1022,\ 1143$ & $-1037,\ 1157$\\
+              & war $0.01$ & $0.01$ & $0.01$\\
+mod.\ $0.15$  & $579,\ -477$ & $-430,\ 385$ & $-748,\ 728$\\
+              & war $0.01$ & $0.26$ & $0.17$\\
+aggr.\ $0.40$ & $615,\ -506$ & $20,\ -50$ & $\mathbf{-475,\ 86}$\\
+              & war $0.00$ & $0.22$ & $\mathbf{0.94}$\\
+\bottomrule
+\end{tabular}
+\caption{The risk-budget game: $(u_\B,u_\Rd)$ and war rate when both sides choose $\varepsilon$
+(s.e.\ $\approx 6$--$13$). Bold: the unique NE.}\label{fig:rq1}
+\end{table}
+\begin{table}[!t]\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{c|ccc}
+\toprule
+$\varepsilon_\B$ & control share & war rate & $u_\B$\\\midrule
+$0.02$ & $-0.63$ & $0.01$ & $-1256$\\
+$0.05$ & $-0.50$ & $0.01$ & $-1022$\\
+$0.10$ & $-0.38$ & $0.12$ & $-795$\\
+$0.15$ & $-0.15$ & $0.26$ & $-430$\\
+$0.25$ & $+0.07$ & $0.25$ & $-24$\\
+$0.40$ & $+0.09$ & $0.22$ & $20$\\
+\bottomrule
+\end{tabular}
+\caption{The frontier: Blue MIP-BR with budget $\varepsilon_\B$ against Red MIP-BR ($\varepsilon_\Rd=0.15$).
+s.e.\ of control share $\le0.004$, of war rate $\le0.03$.}\label{tab:frontier}
+\end{table}
+\textbf{Frontier} (Table~\ref{tab:frontier})\textbf{:} the risk budget buys control. Raising $\varepsilon_\B$
+from $0.02$ to $0.15$ lifts Blue's control share from $-0.63$ to $-0.15$, while the war rate rises from $0.01$ to $0.26$.
+At $0.25$ Blue reaches $+0.07$, and the war rate does not rise further. Past $0.25$ the curve is flat. A tight
+budget is costly for Blue, because Red has about $1.6$ times Blue's strength and holds every
+zone Blue leaves.
+
+\smallskip\textbf{Risk-budget game} (Table~\ref{fig:rq1})\textbf{:} whatever the other side picks, ``aggressive'' pays each side the most, so (aggressive, aggressive) is the unique pure
+NE. Both sides would do better if both chose moderate ($-430,\,385$ against $-475,\,86$). This is a prisoner's
+dilemma, and a sharp one. Mutual aggression ends in war in $94\%$ of one-year games. The highest total payoff is at (Blue conservative, Red moderate).
+
+\new{\textbf{In the application:} a risk budget works like rules of engagement. A side that tightens its rules alone
+gives up control, so restraint has to be mutual to last. That is the purpose of agreements such as CUES.}
+
+\subsection{RQ2: strategic versus heuristic play}\label{sec:rq2}
+\begin{table*}[t]\centering\footnotesize\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{0.9}
+\begin{tabular}{l|ccc}
+\toprule
+Blue $\backslash$ Red & rule-based (moderate) & MIP-BR & equilibrium\\\midrule
+random & $-816$ / $-0.36$ / $0.21$ & $-884$ / $-0.39$ / $0.45$ & $-819$ / $-0.37$ / $0.34$\\
+rule-based (moderate) & $-472$ / $-0.19$ / $0.04$ & $-713$ / $-0.32$ / $0.12$ & $-573$ / $-0.24$ / $0.10$\\
+greedy & $-183$ / $-0.03$ / $0.13$ & $-501$ / $-0.20$ / $0.16$ & $-287$ / $-0.09$ / $0.10$\\
+MIP-BR & $\mathbf{-105}$ / $+0.02$ / $0.17$ & $\mathbf{-430}$ / $-0.15$ / $0.26$ & $\mathbf{-233}$ / $-0.06$ / $0.15$\\
+equilibrium & $-568$ / $-0.25$ / $0.06$ & $-718$ / $-0.33$ / $0.08$ & $-588$ / $-0.26$ / $0.10$\\
+maximin & $-547$ / $-0.24$ / $0.04$ & $-710$ / $-0.33$ / $0.08$ & $-574$ / $-0.25$ / $0.09$\\
+\bottomrule
+\end{tabular}
+\caption{Blue payoff $u_\B$ / control share / war rate (s.e.\ of $u_\B$ is 4--11). Nominal weather, design D0. The
+MIP-BR column is each policy's worst case. Bold: best Blue policy in each column.}
+\label{tab:policies}
+\end{table*}
+\textbf{MIP-BR is Blue's best policy against every Red policy} (Table~\ref{tab:policies}), and it has the best worst
+case ($-430$). Greedy is second ($-501$). The gap between them is $71$, about seven standard errors. Greedy finds the MIP's plan in only $24\%$ of $4{,}537$ Blue decisions,
+and it breaks the risk budget in $11\%$.
+The \textbf{equilibrium} and \textbf{maximin} plans fall far behind ($-718$ and $-710$ against MIP-BR). Both play one fixed split of the deployable two thirds of the fleet for the whole game. Unlike MIP-BR, they do not
+adapt to where Red is or to which of their own ships are available, and they end with a control share of $-0.33$
+against $-0.15$ for MIP-BR. They do keep the war rate lowest ($0.08$ against MIP-BR). MIP-BR against MIP-BR has the highest war rate among the strong
+policies ($0.26$).
+
+\new{\textbf{In the application:} planning again every two days against the current picture beats any fixed deployment
+plan, but it keeps more ships in contact and so carries more war risk.}

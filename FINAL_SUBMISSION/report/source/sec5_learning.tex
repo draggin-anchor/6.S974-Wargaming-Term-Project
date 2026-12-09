@@ -1,0 +1,124 @@
+% !TEX root = final.tex
+%======================================================================
+\section{\new{Learning and adaptation}}\label{sec:learn}
+%======================================================================
+\begin{newtext}
+We implement two kinds of learning. Each side learns how assertive the other is, with a Bayesian belief and four
+learning rules (\S\ref{sec:learning}), and each side learns a hidden escalation level with a Bayesian filter (\S\ref{sec:hidden}).
+\end{newtext}
+
+\subsection{Learning the opponent's behavior\new{: what is observed and how it is used}}\label{sec:learning}
+Here each side learns how assertive the other is (\texttt{learning.py}). The escalation level is seen.
+\textbf{Types:} side $j$ has a type $\theta_j=(\theta_{j,v})_{v\in\C}$, with $\theta_{j,v}=\Pr(p_{j,v}=\As\mid j$ has ships at $v)$.
+It works like standing rules of engagement: each period $j$'s posture at an occupied zone is drawn from $\theta_{j,v}$,
+and its movements come from the best-response MIP. We use two Red types. R\_south asserts most at SCB and STS
+($0.8$, $0.7$) and R\_north at SEN and MIY ($0.8$, $0.7$). Blue's type puts $0.2$--$0.5$ in every zone.
+\textbf{\new{What the player observes}:} posture is seen only on scene. $i$ sees $p_{j,v}$ only when its own ships are at $v$ (under D2,
+also next to $v$). Satellite detection is raised to $0.25$.
+\textbf{Belief:} $i$ holds $\theta_{j,v}\sim\mathrm{Beta}(a_v,b_v)$ for each zone and adds each sighting by Bayes' rule:
+$a_v\mathrel{+}=\#\{\text{assert seen}\}$, $b_v\mathrel{+}=\#\{\text{patrol seen}\}$. The prior is flat, $\mathrm{Beta}(1,1)$, or
+\emph{pess\_south}: Blue fears the South, with $\mathrm{Beta}(4,1)$ at SCB, STS and PAR.
+\textbf{\new{How the algorithm uses it} (choice rules):} a rule turns the belief into the rate $q_v$ that the MIP of \S\ref{sec:mip} uses. In the MIP,
+option values and risks are averaged over the opponent's posture, $(1-q_v)\,a(\cdot\mid\Pt)+q_v\,a(\cdot\mid\As)$.
+\emph{Myopic} uses the posterior mean. \emph{Committed} uses the same mean but keeps at least one ship in every
+reachable zone for the first 20 periods. \emph{Thompson} draws one $q_v$ from the posterior per zone per period \new{\citep{thompson1933}}.
+\emph{Optimistic} uses $\max\{0,\,\hat\theta_v-\sqrt{2\ln t/n_v}\}$, the lower confidence bound \new{\citep{auer2002}}: a low rate is good
+news for the learner. \emph{Oracle} uses the opponent's true $\theta$.
+\textbf{Regret:} each period we solve the MIP twice on the same state, once with $q=\theta_j$ (the oracle's plan) and
+once with the learner's $q$. Regret is how much less the learner's plan is worth than the oracle's, with both valued
+under the true $\theta_j$. It holds the opponent's plan fixed, so it measures how well $i$ estimates $\theta_j$,
+not how $j$ responds.
+\textbf{Misspecified case:} in a second setting the MIP chooses posture as before, so no fixed $\theta$ describes the
+opponent and the Beta belief is the wrong model.
+
+\subsection{\new{Results (RQ4): the learner's behavior and} what knowing Red's assertiveness is worth}\label{sec:res-learning}
+These runs use the learning game of \S\ref{sec:learning}. Both sides use MIP movements and typed postures, nominal
+weather and $T=180$, with 200 seeds per setup: 7{,}599 games over 38 setups, one game short.
+
+\textbf{Beliefs converge, and accuracy is not the bottleneck.} Blue makes about 880 on-scene sightings a year. With a
+flat prior, its posterior mean is within $0.05$--$0.06$ of Red's true rate in the South. Among the reasonable rules,
+the rule barely changes Blue's payoff (Figure~\ref{fig:learning}, flat prior, both Red types pooled, 400 games per bar).
+Against a Red using the same rule, Blue gets $-429$ (myopic), $-410$ (committed) and $-425$ (Thompson), with s.e.\
+about $5$. Committed is best by 15--20. The \emph{oracle}, which knows Red's true rates, gets $-446$, no better
+than the learners. War stays at $0.13$--$0.16$ in all of these pairs. Regret per period is under one point
+(myopic $0.4$, committed $0.7$, Thompson $0.8$).
+
+\textbf{A pessimistic prior is a learning trap that costs little.} With the pess\_south prior, a myopic or Thompson Blue
+expects trouble in the South, sends fewer ships there and so sees less. Its error at SCB, STS and PAR stays at $0.13$--$0.15$
+after a year, against $0.06$--$0.07$ for committed Blue. The commitment period removes the trap, and so does D2, which
+reports posture next to Blue's ships: 1{,}043 sightings, error $0.04$. The trap moves Blue's payoff by less than one
+standard error (myopic, R\_south: $-438$ flat, $-436$ pessimistic). D2 costs Blue about 20 (from $-436$ to $-458$), about
+its redesign cost $\zeta_{D2}$ summed over the discounted year (about 24). Better information about Red's rates does not pay
+for itself here.
+
+\textbf{Underestimating the opponent works like a commitment: it pays against a cautious learner, and it is ruinous when
+both sides do it.} The optimistic rule assumes the least assertive Red that the data allow. Against a Thompson Red, it
+gives Blue $-211$ instead of about $-420$, raises Blue's control from $-0.17$ to $-0.05$ and cuts Red's payoff from about
+$415$ to $184$. War barely changes ($0.17$ against $0.15$). Our reading is that the optimistic Blue's MIP sees little risk
+and keeps more ships in contact, and Red's MIP stays within its own risk budget by giving way. This is the game of
+chicken from Workshop~1, now played out in movements. When both sides are optimistic, war rises to $0.41$ and both lose:
+Blue $-458$, Red $302$. Regret marks optimistic Blue as by far the worst learner ($11$--$18$ per period) even when it
+does best. Regret holds Red's plan fixed and so misses Red's response.
+
+\textbf{Under the wrong model the rule matters even less.} When the MIP chooses posture (no fixed $\theta$), Blue earns
+$-357$ to $-367$ with myopic, committed or Thompson, and war is $0.04$--$0.08$. Optimistic, played by both sides, again
+does worst: Blue $-470$, war $0.25$.
+
+\begin{figure*}[t]\centering
+\includegraphics[width=0.84\textwidth]{figures/learning.png}
+\caption{Learning game (flat prior, R\_south and R\_north pooled, 400 games per bar). Blue's choice rule against a Red
+using the same rule (blue) or Thompson sampling (orange). Bars: one standard error.}\label{fig:learning}
+\end{figure*}
+
+\subsection{\new{Learning a hidden escalation level}: each side's belief}\label{sec:hidden}
+In the game so far both sides see $\ell^t$. In practice neither government knows exactly how close the crisis is to
+war. It sees incidents, not the level. As an option (\texttt{--hidden}) we remove $\ell^t$ from both players' observations. The engine still runs the true level with the same
+hazard \eqref{eq:hazard}, escalation rule and payoffs \eqref{eq:stage}--\eqref{eq:payoff}. Each player instead sees the
+zones where incidents happened, $I^t\subseteq\C$ (public, $N^t=|I^t|$), and whether war has broken out. Its stage
+payoffs are not shown to it during play. Against a fixed Red policy, Blue then faces a partially observable Markov
+decision process (POMDP) in $\ell$ as well as in Red's positions. With both sides adapting, it is a partially
+observable stochastic game.
+
+\textbf{Belief:} player $i$ holds $b^t_i(e)=\Pr(\ell^t=e\mid\text{$i$'s history})$, $e=0,\dots,L$, starting as a point
+mass at $\ell^1$. Each period it is updated by Bayes' rule in the same order as the game: the evidence from this
+period's incidents, the transition of the level, then ``no war yet'' (Appendix~\ref{app:filter}). Filter \textbf{F0}
+uses only the incident count and ``no war yet'', and both sides hold the same belief. Filter \textbf{F1} also uses
+where incidents did and did not happen, since a higher level makes every incident likelier, so the two sides' beliefs
+differ.
+
+\textbf{Deciding with a belief:} wherever a policy used $\ell^t$ it now averages over the levels. Each level is
+evaluated separately, never at the mean level, because the hazard is not linear in $\ell$ (D3 also switches at $\ell=3$):
+\[
+\bar\rho_v=\textstyle\sum_e b(e)\big(1-e^{-h_v(e)}\big),\qquad
+\bar\varepsilon_i=\sum_e b(e)\,\varepsilon_i\,(1-e/L).
+\]
+The MIP of \S\ref{sec:mip} keeps its form and size. $\bar\rho_v$ replaces $\rho_v$ in the option values and in the
+risk budget, whose right side becomes $\bar\varepsilon_i+\xi$. A belief is a point mass at the true level when $\ell$
+is seen, which gives back the original MIP. In the rule-based and template policies a test $\ell\ge k$ becomes
+$\Pr_b(\ell\ge k)\ge\tau$, with threshold $\tau=0.25$.
+\textbf{What this is not:} policies still look one period ahead on the current belief. No one plans to learn about
+the level, and Red does not model Blue's belief.
+
+\subsection{\new{Results (RQ4)}: what not seeing the level costs}\label{sec:res-hidden}
+These runs use the hidden-level game of \S\ref{sec:hidden}, against a Red that plays the moderate rule (not MIP-BR),
+in nominal weather, design D0, $T=180$, on the same seeds as the seen-level game.
+
+\textbf{Hiding the level raises war mainly for the rule-based policies.} With both sides on the moderate rule, war
+rises from $0.02$ with the level seen to $0.30$ hidden (60 games, s.e.\ $0.06$), and Blue's payoff from $-468$ to
+$-483$. Aggressive Blue against conservative Red is unchanged ($0.02$ to $0.00$), as is the moderate pair under D3
+($0.03$ to $0.03$). The belief itself is unbiased (mean error $0.002$ levels), but it puts only $0.58$ on the true level
+on average. Its errors are largest exactly where they matter. At a true level of 4, one incident from war, the
+believed mean is about 2.2, because high levels are rare and a quiet period hides whether the level fell.
+
+\textbf{More evidence barely helps.} F1 (where incidents did and did not happen) puts $0.57$ on the true level against
+$0.58$ for F0. Even F1x, which knows Red's true positions and postures, gets $0.58$. Per-zone incident chances are a
+few percent, and a higher level only scales them by $1+\ell/2$, so one quiet period says little about the level. War
+rates under the three filters differ by no more than about two standard errors. The limit is
+what the players can observe, not how they process it.
+
+\textbf{Caution can buy war back, at a price} \new{(Appendix~\ref{app:sweep})}. We varied Blue's risk budget and, when
+hidden, Blue's threshold $\tau$, in 1{,}600 games. \new{A rule-based Blue reaches the seen-level war rate only by cutting
+its budget to a quarter, so seeing the level is worth about $450$ to it at equal war. A greedy Blue, which weighs incident
+risk directly, loses about $150$. The threshold $\tau$ matters only at the largest budget.}
+Part of the remaining wars come from Red, which also cannot see the level and does not change its caution. \new{We did not run the oracle
+comparison, in which only Blue sees the level, that would separate the two.}

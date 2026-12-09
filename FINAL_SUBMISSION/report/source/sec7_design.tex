@@ -1,0 +1,56 @@
+% !TEX root = final.tex
+%======================================================================
+\section{\new{Resilient design}}\label{sec:design}
+%======================================================================
+\subsection{\new{Proposed changes and why they might improve resilience}}\label{sec:designs}
+A redesign changes Blue's system\new{, not its operating policy}. D1 is structural (an alternative
+path), D2 and D3 operational (monitoring, rapid response). Each is compared with the baseline D0 in every scenario.
+\textbf{D1 dispersed basing:} \new{U.S.\ ships may also refuel and do maintenance at Subic Bay (PHL) and Sasebo (SAS)},
+giving alternative paths and shorter trips South \new{and North}. \textbf{D2 redundant sensing:} Blue
+detects in every zone with probability at least $0.6$, even in bad weather\new{, so storms and jamming cost it less of its picture}. \textbf{D3 de-escalation measures:} once $\ell\ge3$, a quiet period lowers $\ell$ with probability $0.5$ instead of $0.25$, and assert
+hazards are halved, \new{so a crisis that has climbed can come back down,} which helps Red as much as Blue. Costs $\zeta_D$ are in Table~\ref{tab:params}.
+
+\subsection{\new{Original and revised designs in nominal conditions and weather}}\label{sec:design-nominal}
+\begin{table}[!t]\centering\footnotesize\setlength{\tabcolsep}{2pt}
+{\begin{tabular}{l|cccc|cc}
+\toprule
+Design & calm & nom. & typh. & extr. & exp. & worst\\\midrule
+D0 baseline   & $-458$/.34 & $-430$/.26 & $-399$/.21 & $-366$/.16 & $-423$ & $-458$\\
+D1 dispersed  & $-474$/.34 & $-421$/.23 & $-394$/.19 & $-368$/.11 & $-422$ & $-474$\\
+D2 sensing    & $-479$/.34 & $-447$/.28 & $-424$/.28 & $-386$/.12 & $-443$ & $-479$\\
+D3 de-escalation & $\mathbf{-444}$/.10 & $\mathbf{-395}$/.11 & $\mathbf{-382}$/.06 & $\mathbf{-350}$/.04 & $\mathbf{-400}$ & $\mathbf{-444}$\\
+\bottomrule
+\end{tabular}}
+\caption{Blue designs by weather scenario (MIP-BR vs.\ MIP-BR): $u_\B$ / war rate (s.e.\ $\approx6$--$9$).}\label{fig:rq3}
+\end{table}
+\textbf{Designs:} de-escalation measures (D3) are best in expected and worst-case terms \new{(Table~\ref{fig:rq3})}. They cut the war rate
+from $0.26$ to $0.11$ (nominal) and raise Blue's payoff by $35$. Red's payoff rises too
+($385\to417$), since fewer wars help both sides. We charge them nothing, so part of this win is by assumption \new{(\S\ref{sec:tradeoffs} gives a break-even cost)}.
+Dispersed basing (D1) leaves Blue's payoff where it was ($-421$ against $-430$) and barely moves Red's
+($385\to371$). Redundant sensing (D2) is worse than the baseline ($-447$), paying its cost for no
+measurable benefit.
+
+\subsection{\new{Original and revised designs under attack}}\label{sec:design-attack}
+\textbf{The design ranking holds under attack.} D3 is best against both Blue policies in all four conditions. For MIP-BR
+Blue it beats D0 by $17$--$27$ (s.e.\ $7$) and cuts war from $0.20$--$0.30$ to $0.07$--$0.12$. Its worst case, $-488$
+under deception, beats D0's $-515$. D3 also helps Red, by $40$--$60$, since it halves both sides' hazards. D1 and D2 trail D0
+by about their redesign costs (D1 $8$--$15$, D2 $16$--$28$, against discounted costs of about $15$ and $24$). They gain
+nothing under any attack, including jamming and deception, which D2's sensing was meant to counter. For the moderate
+rule the pattern is the same: D3 is up $6$--$16$, and D1 and D2 are down $4$--$26$.
+
+\subsection{\new{Benefits and tradeoffs}}\label{sec:tradeoffs}
+\begin{newtext}
+\textbf{Benefits:} D3 is the only redesign that improves resilience. It cuts the war rate by half or more in every
+weather scenario and under every attack, and it raises Blue's payoff by $14$--$35$.
+
+\textbf{Tradeoffs:} (i) D3 helps Red as much as Blue or more (Red gains $32$ in nominal weather and $40$--$60$ in the
+attack runs), so it buys stability, not advantage. (ii) Its cost is not modeled. A cost of $\zeta_D$ per period is a
+constant in the stage payoff \eqref{eq:stage}, so it does not change play, and over the year it sums to at most
+$\zeta_D\sum_{t=1}^{180}\delta^{t-1}\approx48.7\,\zeta_D$ (less in games that end in war). D3's expected gain of $23$
+($-400$ against $-423$) therefore covers any $\zeta_{D3}$ up to about $0.47$, close to what we charge D2 ($0.5$), and its
+smallest gain, $14$ in calm seas, covers about $0.29$, what we charge D1 ($0.3$). Its cut in the war rate does not
+depend on the cost. (iii) D1 and D2 pay their costs (about $15$ and $24$ over the year) for no measurable gain in any
+condition. More basing and more sensing do not buy resilience here, because the binding risk is escalation, not access
+or detection.
+\end{newtext}
+

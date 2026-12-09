@@ -1,0 +1,23 @@
+% !TEX root = final.tex
+%======================================================================
+\section{Literature and current practice}\label{sec:literature}
+%======================================================================
+\textbf{Documented practice \new{(how decisions are made)}:} 
+\citet{helmus2024} describe China's use of coast guard and maritime militia vessels to 
+maintain presence and obstruct maritime activities while seeking to avoid a conventional military response. 
+\citet{green2017} emphasize credible commitments, coordinated allied responses, and acceptance of calculated escalation risk while exercising restraint.
+U.S.\ practice is routine presence and freedom-of-navigation patrols, with encounters managed
+by the Code for Unplanned Encounters at Sea \citep{cues2014}. From these sources we take the actions,
+the asymmetric hull types, and the idea that incidents, not shots, drive escalation.
+
+\textbf{\new{Literature we draw on}:} 
+\citet{wasser2019} developed a structured gray-zone game with explicit objectives and probabilistic adjudication. We automate the rules to support repeated simulation and strategy comparison. \citet{shieh2012} document a deployed Stackelberg model of randomized Coast Guard port patrols. 
+\citet{washburn1995} model network interdiction as a two-person zero-sum game. \citet{schelling1966} represents escalation as a shared,
+manipulated risk, motivating our incident hazard. \new{For learning we use Bayesian beliefs with Thompson sampling
+\citep{thompson1933} and a confidence-bound rule \citep{auer2002}. With the escalation level hidden, each side
+faces a partially observable decision problem \citep{kaelbling1998}.}
+
+\textbf{What \new{our study adds}:} we combine maritime allocation, evolving control, and shared escalation risk in a general-sum game where both sides contest control simultaneously and war costs both. Computational rules support comparisons of strategies and designs across thousands of runs. \new{\textbf{Modeling assumptions:}} numerical parameters are our
+assumptions (Table~\ref{tab:params}), not values derived from documented literature. \new{Fleet sizes are our estimates
+from open sources (Appendix~\ref{app:fleet}).}
+

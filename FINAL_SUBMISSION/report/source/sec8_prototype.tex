@@ -1,0 +1,23 @@
+% !TEX root = final.tex
+%======================================================================
+\section{Prototype}\label{sec:prototype}
+%======================================================================
+\begin{newtext}
+\textbf{What it is:} \texttt{wargame\_gui.py}, a Python program that holds the game engine, every policy and the solvers.
+The simulator needs only the standard library. The MIP and the LPs need \texttt{gurobipy}.
+
+\textbf{Main features:} a \textbf{GUI} (Figure~\ref{fig:gui}: pick each side's plan, Blue's design, the weather and the risk budgets, then step
+through turns on the map or run many games, with a Blue view and a Red view of what each side believes),
+\textbf{batch} runs over many seeds, a per-period \textbf{trace} of one game, and \texttt{--equilibrium}, which solves the
+template game. Flags turn on the attacks (\texttt{--attacks}) and the hidden level (\texttt{--hidden}).
+
+\textbf{How it works:} \texttt{Game.step} is the timeline of \S\ref{sec:formulation} with
+\eqref{eq:control}--\eqref{eq:payoff}. \texttt{MIPBRPolicy} solves the MIP of \S\ref{sec:mip} each period.
+\texttt{MetaGame} builds $\Gamma$ and runs IESDS, NE enumeration and both LPs. \texttt{learning.py} holds the beliefs and
+choice rules of \S\ref{sec:learning}, and \texttt{EscalationBelief} is the filter of \S\ref{sec:hidden}.
+
+\textbf{Reproducing the results:} four scripts regenerate every table and figure, \texttt{experiments.py} and
+\texttt{belief\_sweep.py} on a laptop, and \texttt{learn\_experiments.py} and \texttt{attack\_experiments.py} as jobs on
+MIT's Engaging cluster. The \texttt{README} has the run instructions and explains how to read the output.
+\end{newtext}
+

@@ -1,0 +1,54 @@
+% !TEX root = final.tex
+%======================================================================
+\section{\new{Contested conditions}}\label{sec:contested}
+%======================================================================
+\begin{newtext}
+We study one non-adversarial disruption, weather, and three adversarial attacks by Red. Typhoons
+close parts of the theater every year, and Red's coast guard has blocked access to Scarborough Shoal and Second Thomas
+Shoal.
+\end{newtext}
+
+\subsection{\new{Non-adversarial disruption: weather}}\label{sec:weather}
+We score each policy or design $x$ by its expected payoff
+$\sum_\omega\pi_\omega J(x,\omega)$ and worst case $\min_\omega J(x,\omega)$.
+\new{Weather scenarios are defined in \S\ref{sec:state}.} \textbf{Bad weather helps Blue.} Every policy except MIP-BR with $\varepsilon=0.40$ does
+worst in \emph{calm} seas, since rough seas halve small-hull strength, which is about half of Red's strength but less than a quarter of
+Blue's, and storms
+pause operations and incidents (MIP-BR war rate $0.34$ calm, $0.16$ extreme). The top of the ranking is the same in all
+four scenarios: MIP-BR with $\varepsilon=0.40$, then $\varepsilon=0.15$, then greedy. Only the three weakest policies
+(rule-based, equilibrium, maximin) change places. The best policy on average ($\varepsilon=0.40$, expected $3$) is also
+best in its worst case ($-88$, extreme seas).
+
+\subsection{\new{Adversarial attacks: jamming, blockade and deception}}\label{sec:res-attacks}
+\textbf{Attacks:} \emph{Jamming} halves Blue's detection in the region where Red is strongest, for periods 20--40.
+In a \emph{blockade}, Red keeps a coast guard detachment asserting at SCB, and Blue cannot transit edges at SCB or STS
+while Red's coast guard asserts there. \emph{Deception} adds two false Red contacts to Blue's picture each period.
+\textbf{Setup:} Red plays MIP-BR. Blue plays MIP-BR or the moderate rule, with $\varepsilon=0.15$ for both, in nominal
+weather. Every combination of design (D0--D3) and attack (or none) gets the same 200 seeds, 6{,}400 games in all. Effects
+are paired: each game is compared with the same seed without the attack, or with D0 under the same attack.
+\new{The attack runs were played later, on an updated engine, and their no-attack baseline (D0: $-415$, war $0.30$)
+differs slightly from Table~\ref{fig:rq3} ($-430$, $0.26$).}
+
+\textbf{Deception is the only attack that hurts, and it hurts the optimizer most.} It costs MIP-BR Blue about $100$
+(s.e.\ $7$--$10$) in every design. Red gains $100$--$134$, and Blue's control falls from $-0.15$ to $-0.21$. The MIP takes
+its picture at face value, so phantom Red ships make zones look more costly to contest. The moderate rule depends less
+on counts and loses about $30$. No design reduces the loss (Figure~\ref{fig:attacks}). D2 detects more, but new false
+contacts arrive every period. \emph{Jamming} has no detectable effect (all changes within $\pm7$, s.e.\ $3$--$9$). It
+covers 21 of 180 periods in one region. As coded, the \emph{blockade} helps both sides. It ties Red's coast guard to
+SCB and lowers war (MIP-BR Blue, D0: $0.30$ to $0.20$). Blue gains $7$--$18$ (MIP-BR) or $38$--$54$ (moderate), and Red gains
+$53$--$74$ against MIP-BR Blue. \new{Our blockade is scripted and does not react to Blue, so it understates the threat.}
+
+\begin{figure*}[t]\centering
+\includegraphics[width=0.8\textwidth]{figures/attacks.png}
+\caption{Change in Blue's payoff from each Red attack, by Blue design, paired against the same seeds with no attack
+(Red MIP-BR, 200 games per bar). Bars: one standard error of the paired difference.}\label{fig:attacks}
+\end{figure*}
+
+\begin{newtext}
+\textbf{What this means for the system as a whole:} the system degrades most through Blue's picture of Red, not through
+its ships or the reach of its sensors. Weather and jamming remove information and cost Blue little, because both sides
+lose contact together and storms pause incidents. Deception adds wrong information, and the policy that uses its picture
+best loses the most. This suggests that checking contacts before acting on them matters more here than detecting more
+of them.
+\end{newtext}
+

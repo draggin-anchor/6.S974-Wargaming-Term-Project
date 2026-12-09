@@ -1,0 +1,166 @@
+% !TEX root = final.tex
+%======================================================================
+\section{Game formulation}\label{sec:formulation}
+%======================================================================
+\textbf{One period $t$ (timeline):} (1) Nature draws the sea state $w^t_r$ of each region (scenario $\omega$).
+(2) Each player observes its own ships, $\ell^t$ (or, when the level is hidden, last period's incident zones
+and its belief $b^t_i$, \S\ref{sec:hidden}), $c^t$, $w^t$, and detects opponent ships w.p.\ $q_{i,v}$. (3) Ships whose endurance is nearly spent are forced toward home or toward their side's oiler. Ships due for
+maintenance or with an engineering casualty are forced home. (4) Both players choose moves and postures
+\emph{simultaneously}. (5) Moves resolve under movement budgets, and endurance updates. Maintenance clocks, engineering
+casualties and repairs update, and each oiler moves. (6) Control indices update,
+incidents are drawn, and $\ell$ moves up or down. (7) Stage payoffs are paid, and the game stops if $\ell=L$ (war) or
+$t=T=180$. \new{Parameter values are in Table~\ref{tab:params} (Appendix~\ref{app:fleet}).}
+
+
+\subsection{\new{Who decides:} players, map and time}\label{sec:setup}
+\textbf{Players:} $\I=\{\B,\Rd\}$. 
+Blue is the United States with Japan and the Philippines, with eight ship types $\K_\B$. Red is China with North Korea,
+with six types $\K_\Rd$ (Table~\ref{tab:fleet}). Each type is navy or coast guard. Coast guard and maritime militia
+hulls are grouped as coast guard.
+
+\textbf{Game ships stand for three real ships:}\label{sec:hullscale} the best-response program (\S\ref{sec:mip})
+takes too long to solve at full size. We therefore play with one game ship for every $s=3$ real ships of the same type
+(Blue 87 real / 29 game, Red 171 / 57). A game ship has weight $s\,w_k$, so the local strengths $S_{i,v}$, and with them
+control and incident hazards, stay on the scale of the real fleets. The rounding rule is in Appendix~\ref{app:fleet}.
+
+\textbf{Map:} the theater is an undirected graph $G=(\V,\E)$. Its nodes are home
+ports, where ships refuel, and eight contested zones
+$\C=\{\text{SEN},\text{MIY},\text{TWN},\text{EOT},\text{LUZ},\text{SCB},\text{STS},\text{PAR}\}$ (Senkakus, Miyako
+Strait, Taiwan Strait, east of Taiwan, Luzon Strait, Scarborough Shoal, Second Thomas Shoal, Paracels). Blue's
+home ports are $H_\B=\{\text{YOK},\text{GUA},\text{SAS},\text{ISG},\text{PHL}\}$ (Yokosuka, Guam, Sasebo, Ishigaki, Subic Bay) and Red's are $H_\Rd=\{\text{QDO},\text{NBO},\text{SAN},\text{NAM}\}$
+(Qingdao, Ningbo, Sanya, Nampo)\footnote{NBO and SAN stand for the Ningbo--Zhoushan and Hainan (Yulin) basing areas. CCG and militia ports are folded into them.}.
+Ports are national. A ship refuels and does maintenance only at its own nation's ports \new{(Appendix~\ref{app:fleet})}.
+Design D1 also opens PHL and SAS to U.S.\ ships. An edge joins two nodes a ship can sail between in
+one period. The zones form three regions that share weather: North $=\{\text{SEN},\text{MIY}\}$, Center
+$=\{\text{TWN},\text{EOT},\text{LUZ}\}$, South $=\{\text{SCB},\text{STS},\text{PAR}\}$. Zone $v$ is worth $V^i_v$
+to player $i$ (Table~\ref{tab:zones}, e.g.\ Scarborough Shoal and the Paracels matter more to Red).
+
+\textbf{Time:} periods $t=1,\dots,T$ of two days, $T=180$ (one year), discounted by $\delta$ per period. All ships start in port with full endurance, at their home ports (Table~\ref{tab:fleet}). A third of each fleet starts in maintenance (\S\ref{sec:readiness}).
+
+\subsection{\new{What each player knows:} state, information and weather}\label{sec:state}
+\textbf{State:} $s^t=(x^t,d^t,c^t,\ell^t,w^t,r^t,z^t,e^t,o^t,d^{o,t})$. Here $x^t_{k,v}\in\Z_{\ge0}$ is the number of type-$k$ ships at node
+$v$. The \emph{endurance} $d^t_j\le D_k$ is the number of periods ship $j$ can still stay at sea (down one per period
+at sea, refilled after a full period in port). The \emph{control index} $c^t_v\in[-1,1]$ of each zone is $+1$ when
+Blue is fully in charge and $-1$ when Red is. The \emph{escalation level} $\ell^t\in\{0,\dots,L\}$ runs from calm to
+armed conflict. The sea state of region $r$ is $w^t_r\in\{\text{calm},\text{rough},\text{storm}\}$. Each ship $j$ also carries
+a readiness state: $r^t_j$ is the number of operating periods left before it is due for maintenance, $z^t_j$ is the
+number of periods it still has to spend in port (maintenance or repair, $0$ when it is available), and
+$e^t_j\in\{0,1\}$ is $1$ if it has an engineering casualty and is heading home. Each player's oiler is at node
+$o^t_i$ with $d^{o,t}_i$ periods of its own fuel left (\S\ref{sec:readiness}).
+
+\textbf{Information:} each player sees its own ships and the public $c^t$, $\ell^t$, $w^t$, but not where the
+opponent's ships are now. Each period it detects the opponent at node $v$ with probability $q_{i,v}$
+(Table~\ref{tab:params}, for an own ship there, a ship next door or $v$ near a home port, or satellite only), seeing the count
+of each type and the posture. Its \emph{belief} $\hat x^t_{-i,v}$ is the last count it detected at $v$ (exact at
+the start, when all ships are in port), so moves are chosen at information sets that do not reveal where the opponent is now.
+As an option, $\ell^t$ is hidden from both players too, and each keeps a belief over it built from the incidents
+it sees (\S\ref{sec:hidden}).
+
+\textbf{Weather:} a random factor neither side controls. In each of four scenarios (not calendar seasons)
+$\omega\in\Omega=\{$calm, nominal, typhoon, extreme$\}$ with weights $\pi_\omega$, each period a region
+not already in a storm enters one with probability $p_s(\omega)$, and is otherwise rough with probability
+$p_r(\omega)$ (Table~\ref{tab:zones}). A storm lasts three periods. It closes the region's zones (no entry, ships
+inside stay), stops incidents there and freezes their control. Rough seas halve small-hull strength and degrade detection.
+
+\subsection{\new{What each player can do:} actions and constraints}\label{sec:actions}
+\textbf{Actions:} each period both players choose, simultaneously, a destination for each ship (stay, or sail one
+edge) and a posture $p_{i,v}\in\{\Pt,\As\}$ in each zone $v$ where they will have ships. \emph{Patrol} is routine
+presence. \emph{Assert} stands for the \S1 actions, treated as one posture. Asserting multiplies the side's strength
+there by $\alpha$ but makes incidents more likely (\S\ref{sec:dynamics}).
+
+\textbf{Constraints:} with $f^t_{k,uv}$ the number of type-$k$ ships sailing $u\to v$ in period $t$ and $\mathcal N(u)$ the neighbors of $u$,
+\begin{align*}
+&x^{t+1}_{k,u}=x^t_{k,u}+\textstyle\sum_{v\in\mathcal N(u)}f^t_{k,vu}-\sum_{v\in\mathcal N(u)}f^t_{k,uv}&&\text{(a)}\\
+&\textstyle\sum_{k\in\K_i}\sum_{(u,v)}f^t_{k,uv}\le F_i&&\text{(b)}
+\end{align*}
+(a) Flow conservation: no ships are added or removed. (b) Movement budget: at most $F_i$ moves per period
+(Table~\ref{tab:params}), where the theater-wide movement budget $F_i$ stands in for operational requirements and station-keeping.
+\emph{Endurance:} a ship may not sail to a node from which it could not reach a refuel point on its remaining endurance,
+unless the move brings it closer to one. The refuel points of player $i$ are its home ports and its oiler when the oiler is in a zone,
+$\mathcal R^t_i=H_i\cup\{o^t_i : o^t_i\in\C\}$. A ship uses whichever is closer. A ship whose endurance has fallen to its
+distance from the nearest refuel point is on
+\emph{forced return}. It sails one edge toward that point each period, then spends one full period in port or alongside the oiler to refit,
+after which $d_j$ resets to $D_k$. Forced moves use the movement budget first, and the player decides only for its
+\emph{free} ships. \emph{Ports, storms and infeasible orders:} no ship may enter opponent home ports or storm
+regions, and orders over budget are dropped.
+
+\subsection{Readiness: maintenance, engineering casualties and oilers}\label{sec:readiness}
+A year-long game needs the things that keep a real fleet from being at sea all the time.
+\textbf{Maintenance:} a ship operates $M_{\text{on}}=90$ periods (six months) and then spends $M_{\text{in}}=45$
+periods (three months) in maintenance at a home port, so in steady state a third of each fleet is unavailable. Ships
+come due at different, random times.
+\textbf{Engineering casualties:} each period at sea a ship suffers an engineering casualty with probability
+$p_c\approx0.02$. It is then on forced return to its nearest home port and is repaired for $Z_c=5$ periods.
+\textbf{Oilers:} each player has one oiler. It follows a fixed rule that keeps it in the region where its side has the
+highest value-weighted control. A ship that spends a full period in the oiler's zone without moving is refueled to
+$D_k$, as in port. The full rules are in Appendix~\ref{app:readiness}.
+\subsection{How \new{choices determine outcomes}: control, incidents and escalation}\label{sec:dynamics}
+After the moves, steps 1--3 apply in each contested zone $v$ not in a storm. Step 4 updates $\ell$ once for the theater.
+
+\textbf{1. Local strength:} each side's weight of presence in the zone is
+$S_{i,v}=\alpha^{\1[p_{i,v}=\As]}\sum_{k\in\K_i}w_k\,x_{k,v}$, its hulls weighted by $w_k$ (a CCG hull counts less
+than a navy ship, less still in rough seas), times $\alpha$ when asserting.
+
+\textbf{2. Control:} the \emph{local balance}
+$\phi_v=(S_{\B,v}-S_{\Rd,v})/(S_{\B,v}+S_{\Rd,v}+\kappa)$ lies between $-1$ and $1$ and is positive when Blue is
+locally stronger. The constant $\kappa=1$ keeps a small presence from counting as full control (e.g. one DDG alone gives
+$\phi_v=0.5$). Control is earned by staying present and fades when a side leaves. Each period it moves a fraction
+$\lambda=0.3$ of the way toward the local balance,
+\begin{equation}
+c^{t+1}_v=(1-\lambda)\,c^t_v+\lambda\,\phi_v .\label{eq:control}
+\end{equation}
+
+\textbf{3. Incidents:} an incident (a collision, an unsafe interaction, negative media coverage) can happen only
+where both sides have ships. It occurs with probability $\rho_v=1-e^{-h_v}$, where the \emph{hazard} $h_v$ is
+\begin{equation}
+\begin{split}
+h_v=s_h\big(&h_0+h^\B_{\As,v}\,\1[p_{\B,v}=\As]+h^\Rd_{\As,v}\,\1[p_{\Rd,v}=\As]\big)\\
+&\cdot\min\{S_{\B,v},S_{\Rd,v}\}\cdot\big(1+\ell^t/2\big).
+\end{split}\label{eq:hazard}
+\end{equation}
+(i) A small baseline hazard $h_0$, plus a term for each side that asserts. Each side's assert hazard
+$h^i_{\As,v}=\theta_{i,v}h^i_{\As,\text{navy}}+(1-\theta_{i,v})h^i_{\As,\text{cg}}$ blends its navy and coast guard values by
+$\theta_{i,v}$, the navy share of its strength at $v$, so coast guard pressure is less escalatory.
+The scale $s_h$ multiplies all hazards. It is set so that rule-based play on both sides ends in war in about 5\% of
+one-year games in nominal weather.
+(ii) More ships in contact mean more encounters, limited by the smaller force. (iii) Incidents are likelier when
+tension is high ($2.5\times$ at $\ell=3$).
+
+\textbf{4. Escalation:} each incident raises $\ell$ by one. A period with no incident anywhere lowers $\ell$ by one
+with probability $\mu$ (Table~\ref{tab:params}). If $\ell$ reaches $L$, the crisis has become an armed conflict and the game ends.
+
+\subsection{Payoffs}\label{sec:payoffs}
+\textbf{Stage payoff:} at the end of period $t$, player $i$ receives
+\begin{equation}
+g_i^t=\sigma_i\textstyle\sum_{v\in\C}V^i_v\,c^{t+1}_v-\gamma\,m^t_i-\eta\,\ell^{t+1}-\zeta_D\,\1[i=\B].\label{eq:stage}
+\end{equation}
+\emph{Control:} $\sigma_\B=+1$ and $\sigma_\Rd=-1$ turn the shared control index into each side's gain (e.g.
+Blue's control term is $V^\B_v c_v$, positive where Blue holds the zone and negative where Red does).
+\emph{Fuel:} $m^t_i$ ship moves in period $t$, at $\gamma$ each.
+\emph{Tension:} $\eta$ per escalation level per period, for diplomatic and economic strain.
+\emph{Redesign cost:} $\zeta_D$ is Blue's redesign cost per period (\S\ref{sec:designs}).
+
+\textbf{Total payoff:} the game ends at $\tau$, the first period with $\ell^\tau=L$ (war), or at $T$. Player $i$'s
+payoff is the discounted sum of its stage payoffs, minus a war penalty $W$ (Table~\ref{tab:params}) if the game ends in war:
+\begin{equation}
+u_i=\sum_{t=1}^{\tau}\delta^{t-1}g_i^t-W\,\1[\ell^\tau=L].\label{eq:payoff}
+\end{equation}
+Both sides pay $W$, so the game is general-sum, not zero-sum. Both prefer to avoid war. For scale,
+Blue earns at most $\sum_vV^\B_v=42$ in a period in which it fully controls every zone, so a war ($W=200$) costs roughly five such periods.
+
+\subsection{\new{Game structure and main simplifying assumptions}}\label{sec:assumptions}
+\begin{newtext}
+\textbf{Why this structure:} the players move simultaneously, with imperfect information, because neither fleet sees the
+other's orders or its whole disposition. The map is a graph because presence is local and transits take time. The game is stochastic because escalation
+in the gray zone comes from incidents, not from a decision to fight \citep{schelling1966}, and it is general-sum because
+war costs both sides. The $2\times2$ posture
+game of \S\ref{sec:template-res} is a small example of the interaction.
+\end{newtext}
+
+\textbf{Simplifying assumptions\new{, and why}:} \new{each coalition acts as one unitary player, to keep the game
+two-player.} Control is a force-ratio index and incidents are the only path to war\new{, since below the threshold of
+war presence decides control and incidents, not shots, drive escalation (\S\ref{sec:literature}).} Beliefs are
+last-seen counts and best responses look one period ahead\new{, which keeps each period's program solvable at fleet
+size.} Oilers follow a fixed rule, maintenance is only at home ports and casualties are independent\new{, so readiness
+limits availability without adding decisions.}
+

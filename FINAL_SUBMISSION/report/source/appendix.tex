@@ -1,0 +1,283 @@
+% !TEX root = final.tex
+\twocolumn[{%
+\section{\new{Parameters,} fleets, game ships and rounding}\label{app:fleet}
+{\centering\scriptsize\setlength{\tabcolsep}{3pt}
+\begin{minipage}[t]{0.495\textwidth}\vspace{0pt}
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{0.44\linewidth}>{\raggedright\arraybackslash}p{0.40\linewidth}@{}}
+\toprule
+Symbol & Meaning & Value\\\midrule
+$T$; $\delta$ & periods (2 days); discount & 180; 0.98\\
+$N_k$ & fleet size & Table~\ref{tab:fleet}\\
+$D_k$ & endurance (periods) & Table~\ref{tab:fleet}\\
+$F_i$ & movement budget (moves/period) & 23 Blue; 40 Red\\
+$w_k$ & strength per hull (rough seas) & Table~\ref{tab:fleet}\\
+$\alpha$ & assert multiplier & 1.5\\
+$\kappa$; $\lambda$ & presence damping; control rate & 1; 0.3\\
+$h_0$ & baseline incident hazard & 0.006\\
+$h^\B_\As$; $h^\Rd_\As$ & assert hazard & 0.03/0.01; 0.036/0.012 navy/coast guard\\
+$s_h$ & hazard scale & 0.12\\
+\bottomrule
+\end{tabular}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.495\textwidth}\vspace{0pt}
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{0.44\linewidth}>{\raggedright\arraybackslash}p{0.40\linewidth}@{}}
+\toprule
+Symbol & Meaning & Value\\\midrule
+$L$; $\ell^1$ & war level; starting level & 5; 1\\
+$\mu$ & chance quiet period lowers $\ell$ & 0.25 (D3: 0.5 at $\ell\ge3$)\\
+$\gamma$; $\eta$ & move; tension cost & 0.1; 1\\
+$W$ & war penalty (both sides) & 200\\
+$q_{i,v}$ & detection: here / nearby / far & 0.95 / 0.6 / 0.2, $\times0.7$ rough\\
+$\Lambda$; $\beta$ & MIP: incident price; persistence & 20; 0.96\\
+$\varepsilon_i$ & escalation-risk budget & 0.05 / 0.15 / 0.40\\
+$\zeta_D$ & redesign cost per period & D1 0.3; D2 0.5; D3 0\\
+$M_{\text{on}}$; $M_{\text{in}}$ & periods operating; in maintenance & 90; 45\\
+$m_0$ & share in maintenance at $t=1$ & 1/3\\
+$p_c$; $Z_c$ & casualty chance per period at sea; repair periods & $1-0.99^2\approx0.02$; 5\\
+$D_o$ & oiler endurance (periods) & 15\\
+$\tau$ & belief threshold, hidden level (\S\ref{sec:hidden}) & 0.25\\
+\bottomrule
+\end{tabular}
+\end{minipage}
+\captionof{table}{Parameter values, all of them our assumptions (no public data). \new{The hazard scale $s_h$ is set so that
+rule-based play on both sides ends in war in about 5\% of one-year games.}}
+\label{tab:params}
+\par}\vspace{8pt}
+{\centering\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llllcccl@{}}
+\toprule
+Side & Nation & Type $k$ & Ships & $w_k$ & $D_k$ & Real / game & Home ports (real)\\\midrule
+Blue & U.S. & US-DDG & destroyers and cruisers, 7th Fleet & 1.0 & 10 & 12 / 4 & YOK 12\\
+ & & US-LCS & littoral combat ships$^*$ & 0.5 & 5 & 2 / 1 & GUA 2\\
+ & Japan & JP-DDG & JMSDF destroyers & 1.0 & 10 & 26 / 9 & YOK 13, SAS 13\\
+ & & JP-FF & JMSDF frigates and escorts & 0.7 & 8 & 16 / 5 & SAS 16\\
+ & & JCG & Japan Coast Guard large patrol vessels & 0.6 & 6 & 12 / 4 & ISG 12\\
+ & Philippines & PH-FF & Philippine Navy frigates & 0.7 & 8 & 4 / 1 & PHL 4\\
+ & & PH-PS & corvettes and offshore patrol vessels$^*$ & 0.4 & 5 & 9 / 3 & PHL 9\\
+ & & PCG & Philippine Coast Guard cutters$^*$ & 0.6 & 6 & 6 / 2 & PHL 6\\\midrule
+Red & China & CN-DDG & PLAN destroyers & 1.0 & 10 & 30 / 10 & QDO 8, NBO 10, SAN 12\\
+ & & CN-FF & PLAN frigates & 0.7 & 8 & 27 / 9 & QDO 7, NBO 9, SAN 11\\
+ & & CN-FS & PLAN corvettes$^*$ & 0.4 & 5 & 25 / 8 & QDO 6, NBO 9, SAN 10\\
+ & & CCG & China Coast Guard large cutters$^*$ & 0.6 & 6 & 75 / 25 & QDO 19, NBO 26, SAN 30\\
+ & North Korea & KP-DDG & destroyers & 1.0 & 8 & 3 / 1 & NAM 3\\
+ & & KP-FS & light frigates and corvettes$^*$ & 0.3 & 5 & 11 / 4 & NAM 11\\\midrule
+\multicolumn{6}{@{}l}{Totals} & \multicolumn{2}{l}{Blue 87 / 29, Red 171 / 57}\\
+\bottomrule
+\end{tabular}
+\captionof{table}{Fleets in theater (no aircraft carriers). Counts are our estimates of the ships each nation keeps in or near
+the theater, from open sources \citep{orourke2025,seventhfleet,jmsdf,amti_jcg,phnavy,janes_pcg,kpn}. The Chinese
+side is about half of the PLAN and CCG totals, for the share facing this theater. $w_k$ is the strength weight
+(destroyers and cruisers highest), $D_k$ the endurance in two-day periods. Types marked $^*$ are small hulls whose
+strength is halved in rough seas. ``Game'' is the number of game ships, each standing for three real ships
+(\S\ref{sec:hullscale}).}
+\label{tab:fleet}
+\par}\vspace{8pt}
+}]
+
+\textbf{National ports:} a ship of nation $a$ refuels and does maintenance only at its nation's ports $H_a$: U.S.\ ships
+at YOK and GUA, Japanese ships at YOK, SAS and ISG, Philippine ships at PHL, Chinese ships at QDO, NBO and SAN, North
+Korean ships at NAM. The ports added with the multinational fleets join the nodes next to them
+(PHL to SCB, LUZ, STS. SAS to SEN, MIY. ISG to SEN, MIY, EOT, TWN. QDO to SEN, NBO, NAM).
+
+\begin{table}[H]\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{minipage}[t]{\columnwidth}\vspace{0pt}\centering
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+Zone & TWN & SEN & MIY & EOT & LUZ & SCB & STS & PAR\\\midrule
+$V^\B_v$ & 10 & 6 & 4 & 4 & 6 & 5 & 5 & 2\\
+$V^\Rd_v$ & 10 & 6 & 3 & 4 & 5 & 7 & 6 & 6\\
+$c^1_v$ & 0 & 0.2 & 0.3 & 0.2 & 0.1 & $-0.2$ & 0 & $-0.4$\\
+\bottomrule
+\end{tabular}
+\end{minipage}\par\smallskip
+\begin{minipage}[t]{\columnwidth}\vspace{0pt}\centering
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+$\omega$ & calm & nominal & typhoon & extreme\\\midrule
+$\pi_\omega$ & 0.25 & 0.40 & 0.25 & 0.10\\
+$p_s(\omega)$ & 0 & 0.02 & 0.06 & 0.12\\
+$p_r(\omega)$ & 0 & 0.20 & 0.35 & 0.50\\
+\bottomrule
+\end{tabular}
+\end{minipage}
+\caption{Our assumed values. Top: zone values and starting control. Bottom: scenario weight $\pi_\omega$ and per-period chances of a storm
+starting $p_s(\omega)$ and of rough seas $p_r(\omega)$.}
+\label{tab:zones}
+\end{table}
+
+\textbf{Rounding to game ships:} each type's count is divided by $s$ and rounded, with at least one ship
+per type, and split over home ports by largest remainder:
+\begin{align*}
+N^{\text{game}}_k&=\max\!\big(1,\ \mathrm{round}(N_k/s)\big),\\
+N^{\text{game}}_{k,h}&=\lfloor N_{k,h}/s\rfloor+\1\big[h\in\text{top }R_k\big],\ 
+R_k=N^{\text{game}}_k-\textstyle\sum_{h'}\lfloor N_{k,h'}/s\rfloor,
+\end{align*}
+where ``top $R_k$'' are the $R_k$ ports with the largest remainders.
+Every ship-level rule (endurance, maintenance, engineering casualties, oiler) applies to a game ship as a whole. The
+movement budget counts game-ship moves, $F_i=\mathrm{round}(f_i N^{\text{game}}_i)$ with $f_\B=0.8$ and $f_\Rd=0.7$.
+
+\textbf{Rounding in the templates} (\S\ref{sec:policies})\textbf{:} with $N^{\text{dep}}_k$ the deployable ships of type $k$
+rounded to a whole number and $\pi_r$ the template's share for region $r$, the region counts are the
+largest-remainder rounding of $N^{\text{dep}}_k\pi_r$. Each region gets $\lfloor N^{\text{dep}}_k\pi_r\rfloor$ ships,
+and the ships left over go one at a time to the regions with the largest fractional parts. The same rule splits a
+region's ships over its zones.
+\section{Readiness rules}\label{app:readiness}
+These are the full rules behind \S\ref{sec:readiness}.
+
+\textbf{Maintenance:} a ship operates $M_{\text{on}}=90$ periods (six months) and then spends $M_{\text{in}}=45$
+periods (three months) in maintenance at a home port, so in steady state a third of each fleet is unavailable.
+While a ship is available its maintenance clock runs down, $r^{t+1}_j=r^t_j-1$. When $r^t_j\le0$ the ship is on
+forced return to its nearest home port (not to the oiler). On arrival it enters maintenance, $z_j=M_{\text{in}}$, and
+$z_j$ falls by one each period. When $z_j$ reaches $0$ the ship is available again with $r_j=M_{\text{on}}$ and full
+endurance $d_j=D_k$. A ship with $z_j>0$ stays in port and is not part of either player's decision.
+
+\textbf{Staggered start:} at $t=1$ a share $m_0=1/3$ of each player's ships, chosen at random, is in maintenance with
+$z^1_j$ drawn uniformly from $\{1,\dots,M_{\text{in}}\}$. Every other ship has $r^1_j$ drawn uniformly from
+$\{1,\dots,M_{\text{on}}\}$, so ships come due at different times and not all at once. These draws use their own
+random stream, so a given seed has the same maintenance schedule for every pair of policies.
+
+\textbf{Engineering casualties:} each day at sea a ship suffers an engineering casualty with probability $1\%$, so
+in a two-day period the chance is $p_c=1-0.99^2\approx0.02$. Then $e_j=1$ and the ship is on forced return to its
+nearest home port. On arrival it is repaired for $Z_c=5$ periods (ten days), $z_j=Z_c$, after which $e_j=0$ and
+$d_j=D_k$. A ship that has a casualty while heading in for maintenance is repaired during the maintenance period.
+
+\textbf{Oilers:} each player has one oiler. It is not commanded ship by ship. It follows a fixed rule that keeps it
+where its side is doing well. The side's \emph{best region} is the one with the highest value-weighted control from
+that side's point of view,
+\[
+r^{*,t}_i=\arg\max_{r\in\{\text{N},\text{C},\text{S}\}}\ \sigma_i\,\frac{\sum_{v\in r}V^i_v\,c^t_v}{\sum_{v\in r}V^i_v}.
+\]
+The oiler picks a zone of $r^{*,t}_i$ uniformly at random as its target, sails one edge per period toward it, and
+picks a new random target when it arrives or when the best region changes. So it wanders among the zones of the
+best region and follows when that region changes. Its own fuel $d^{o}_i$ falls by one per period away from port.
+When $d^{o,t}_i\le\mathrm{dist}_i(o^t_i,H_i)$ it heads for its nearest home port, and one period there refills it to
+$D_o=15$ (30 days). A ship that spends a full period in the oiler's zone without moving is refueled to $D_k$, as
+in port. The oiler obeys the same storm and port rules as warships. It adds no strength and cannot be attacked yet.
+\section{The best-response MIP for the \new{multinational} fleets}\label{sec:mipflow}
+The program of \S\ref{sec:mip} is exact, but it does not scale to the \new{multinational} fleets. This \new{appendix} shows why and gives the
+version we use. The rules of the game (\S\ref{sec:actions}--\S\ref{sec:payoffs}) do not change. Only the way the
+player's decision problem is written down changes, and it stays exact.
+
+\textbf{Why the \new{program of \S\ref{sec:mip}} breaks:} it lists every count vector a zone could end up with. If $A_{k,v}$ ships
+of type $k$ could arrive at zone $v$ this period, the number of options in that zone is
+\[
+|\{b_{v,(n,p)}\}| \;=\; 2\prod_{k\in\K_i}\big(A_{k,v}+1\big).
+\]
+In Workshop 1, $|\K_\B|=1$ and $|\K_\Rd|=2$, so this was a few hundred. With the eight Blue types at full size and, for example,
+$A_{k,v}=(12,13,16,12,2,4,9,6)$, it is
+$2\cdot13\cdot14\cdot17\cdot13\cdot3\cdot5\cdot10\cdot7\approx8\times10^{7}$
+options in one zone. The model cannot be built, whatever the license or the run time.
+
+\textbf{Step 1, moves as flows:} free ships of the same type, at the same node, with the same set of allowed
+destinations are interchangeable. Call such a set a group $g$, with type $k(g)$, location $u(g)$, allowed
+destinations $\mathcal W_g$ and size $|g|$. Replace the per-ship binaries $y_{j,w}$ by integer flows
+\[
+f_{g,w}\in\Z_{\ge0}\ \ (w\in\mathcal W_g),\qquad \textstyle\sum_{w\in\mathcal W_g}f_{g,w}=|g| .
+\]
+These are the flows $f^t_{k,uv}$ of \S\ref{sec:actions}. Every assignment of ships gives a flow and every flow gives an
+assignment, so this step changes nothing.
+
+\textbf{Step 2, options by navy and coast guard strength level:} a zone's value depends on the player's ships there only
+through two numbers, its navy strength and its coast guard strength. Control uses their sum. The assert hazard also
+uses the navy share, because it blends the navy and coast guard values,
+$h^i_{\As,v}=\theta_{i,v}h^i_{\As,\text{navy}}+(1-\theta_{i,v})h^i_{\As,\text{cg}}$ (\S\ref{sec:dynamics}).
+Every weight $s\,w_k$, halved or not in rough seas, is a whole multiple of the unit $u=0.05\,s$ ($u=0.15$ for $s=3$), so
+$u_k(w_r)=s\,w_k(w_r)/u$ is an integer. The navy and coast guard levels in zone $v$ are
+\begin{align*}
+n_v&=\textstyle\sum_{k\ \text{navy}}u_k\big(\bar x_{k,v}+\sum_{g:\,k(g)=k}f_{g,v}\big),\\
+c_v&=\textstyle\sum_{k\ \text{coast guard}}u_k\big(\bar x_{k,v}+\sum_{g:\,k(g)=k}f_{g,v}\big),
+\end{align*}
+so the own un-asserted strength is $R_v=u\,(n_v+c_v)$ and the navy share is $\theta_{i,v}=n_v/(n_v+c_v)$. The option
+$b_{v,(n,c,p)}\in\{0,1\}$ means ``navy level $n$, coast guard level $c$ and posture $p$ in zone $v$''. Only levels that the
+fixed ships and the arriving groups can actually produce are listed. The option values are the same formulas as before,
+\begin{align*}
+a_v(n,c,p)&=V^i_v\,\beta\,\sigma_i\phi_v(n,c,p)-\Lambda\rho_v(n,c,p),\\
+S_{i,v}&=\alpha^{\1[p=\As]}\,u\,(n+c),
+\end{align*}
+with the hazard in $\rho_v$ using $\theta_{i,v}=n/(n+c)$. Both control and incident risk are therefore exactly those of the
+\new{program of \S\ref{sec:mip}}. A patrol option does not depend on the split between $n$ and $c$, because the navy share enters only the
+player's own assert hazard. So patrol options need only the total level, which keeps the program small.
+
+\textbf{The program:}
+\begin{align*}
+\max_{f,\,b}\ \ &\textstyle\sum_{v\in\C}\sum_{(n,c,p)}a_v(n,c,p)\,b_{v,(n,c,p)}\\[-2pt]
+&\textstyle\quad-\gamma\sum_{g}\sum_{w\ne u(g)}f_{g,w}-1000\,\xi\\
+\text{s.t.}\ \ &\textstyle\sum_{w\in\mathcal W_g}f_{g,w}=|g|\quad\forall g&&\text{(a)}\\
+&\textstyle\sum_{g}\sum_{w\ne u(g)}f_{g,w}\le F_i-\text{(forced moves)}&&\text{(b)}\\
+&\textstyle\sum_{(n,c,p)}b_{v,(n,c,p)}=1\quad\forall v&&\text{(c)}\\
+&\textstyle\sum_{(n,c,p)}n\,b_{v,(n,c,p)}=n_v\quad\forall v&&\text{(d)}\\
+&\textstyle\sum_{(n,c,p)}c\,b_{v,(n,c,p)}=c_v\quad\forall v&&\text{(d)}\\
+&\textstyle\sum_{v\in\C}\sum_{(n,c,p)}\rho_v(n,c,p)\,b_{v,(n,c,p)}\\[-2pt]
+&\textstyle\quad\le\varepsilon_i\,(1-\ell^t/L)+\xi&&\text{(e)}\\
+&f\ \text{integer},\ b\ \text{binary},\ \xi\ge0,
+\end{align*}
+with (a)--(e) as in \S\ref{sec:mip}.
+Compared with \S\ref{sec:mip}, $y$ becomes $f$, and the index $n$ (a count for each type) becomes $(n,c)$ (a navy and a
+coast guard strength level). Everything else is unchanged. In the code, the options of one posture (and, for assert, one coast guard
+level) are entered as a piecewise-linear function of the level with a breakpoint at every level that can occur, which is
+the same program with fewer variables.
+
+\textbf{Check:} at every solve we checked, the program's objective equals the value of its plan recomputed by the
+game engine (\texttt{plan\_value}), and it is never below the value of the greedy plan for the same state.
+
+\textbf{Run time and the game-ship scale:} at full size, even an earlier version of this program that approximated the
+navy share took 13 seconds to 4 minutes per solve, and a one-year game needs 360 solves (two players, 180 periods).
+With each game ship standing for three real ships (\S\ref{sec:hullscale}), a year of MIP-BR against MIP-BR takes 30 to 39
+minutes on one core. The experiments therefore run as independent jobs on MIT's Engaging cluster.
+\begin{figure*}[t]\centering
+\includegraphics[width=0.92\textwidth]{figures/belief_sweep.png}
+\caption{Blue payoff against war rate as Blue's risk budget varies (point labels), with the level seen (black) and
+hidden (colors: Blue's threshold $\tau$). Red: moderate rule. Bars: one standard error (60 games per point left, 40
+right).}\label{fig:hidden}
+\end{figure*}
+\begin{figure*}[t]\centering
+\includegraphics[width=0.9\textwidth]{figures/gui.png}
+\caption{\new{The GUI of \texttt{wargame\_gui.py} (\S\ref{sec:prototype}) at turn 60 of a one-year game. Left: the map, with
+each zone's control index, the ships each side has there, storms and incidents, and below it the escalation level and
+the history of Blue's control share and of escalation. Right: the scenario settings (plans, design, weather, risk
+budgets, attacks, hidden level), the run controls, the event log and the batch runner.}}\label{fig:gui}
+\end{figure*}
+\section{Belief update for the hidden level}\label{app:filter}
+The belief $b^t_i$ of \S\ref{sec:hidden} is updated in three steps each period:
+\begin{align*}
+&\text{(1) evidence:} && \tilde b(e)\propto b^t_i(e)\,\psi^t_i(e),\\
+&\text{(2) transition:} && b'(e')=\textstyle\sum_e\tilde b(e)\,Q(e'\mid e,N^t),\\
+&\text{(3) no war:} && b^{t+1}_i(e)\propto b'(e)\,\1[e<L],
+\end{align*}
+(a point mass at $L$ if war broke out), where
+\[
+Q(e'\mid e,N)=\begin{cases}\1[e'=\min(L,e+N)] & N\ge1,\\ \mu(e)\,\1[e'=e-1]\\\quad+(1-\mu(e))\,\1[e'=e] & N=0,\end{cases}
+\]
+with $\mu(e)$ as in Table~\ref{tab:params} ($\mu(0)=0$). Filter \textbf{F0} sets $\psi\equiv1$. It uses only the
+incident count and ``no war yet'', and both sides hold the same belief. Filter \textbf{F1} also uses where incidents did
+and did not happen, since a higher level makes every incident likelier. Over the zones $\C_i$ where $i$ has ships,
+\[
+\psi^t_i(e)=\prod_{v\in\C_i}\hat\rho_v(e)^{\1[v\in I^t]}\big(1-\hat\rho_v(e)\big)^{\1[v\notin I^t]},
+\]
+where $\hat\rho_v(e)$ is the incident probability of \eqref{eq:hazard} at level $e$, computed from $i$'s own ships and
+postures and its believed opponent counts and postures. Under F1 the two sides' beliefs differ. The filters draw no
+random numbers, so games stay on common random numbers. We checked both against brute-force enumeration of every
+path of the level (agreement to $10^{-15}$).
+We also log each plan's believed chance of war this period,
+$\sum_{e<L}b(e)\Pr(N\ge L-e\mid e)$, with $N$ the number of incidents (independent zones at the believed opponent
+positions). An optional cap on it makes MIP-BR solve again with half the budget, up to four times.
+
+\section{\new{Hidden level: the caution sweep}}\label{app:sweep}
+\new{This is the sweep behind \S\ref{sec:res-hidden} (Figure~\ref{fig:hidden}).} We varied Blue's risk budget (the moderate
+rule's $\varepsilon$ times $0.25$--$1.5$, or greedy's $\varepsilon$ from $0.03$ to $0.3$) and, when hidden, Blue's
+threshold $\tau$ from $0.05$ to $0.5$. Red keeps the moderate rule and its default $\tau$. 1{,}600 games in all.
+\begin{itemize}
+\item \emph{Rule-based Blue} reaches the seen-level war rate only by cutting its budget to a quarter: war $0.03$, payoff
+$-926$. With the level seen it gets the same war rate ($0.02$) at payoff $-468$. Seeing the level is worth about
+$450$ to this policy at equal war.
+\item \emph{Greedy Blue}, which weighs incident risk directly, loses much less. At $\varepsilon=0.06$ the hidden and seen
+games match (war $0.05$ and $0.05$, payoff $-531$ and $-511$). At equal war, seeing the level is worth about $150$. At
+larger budgets the gap opens ($\varepsilon=0.15$: war $0.53$ hidden against $0.17$ seen).
+\item \emph{The threshold $\tau$ matters only at the largest budget.} At budgets up to the default, war moves by at
+most $0.07$ across $\tau$, within noise. At $1.5$ times the budget, lowering $\tau$ from $0.5$ to $0.05$ cuts war from
+$0.43$ to $0.23$. The level tests only switch postures, so they matter only when the budget leaves room to assert.
+Otherwise risk comes mostly from how many ships are in contact, which the budget sets.
+\end{itemize}
+
+\section{\new{The prototype's GUI}}\label{app:gui}
+\new{Figure~\ref{fig:gui} shows the GUI described in \S\ref{sec:prototype}, part of the way through a one-year game.}

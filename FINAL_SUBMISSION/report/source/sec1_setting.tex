@@ -1,0 +1,53 @@
+% !TEX root = final.tex
+%======================================================================
+\section{Setting and research questions}\label{sec:setting}
+%======================================================================
+\textbf{Contested system:} China and the United States compete, \emph{below the threshold of war}, for day-to-day
+control of the waters inside the First Island Chain. China claims most of the South China Sea and contests the
+Senkakus, pressing these claims through the persistent presence of coast guard and maritime militia (CCG) hulls
+backed by navy (PLAN) ships. The U.S.\ rejects maritime claims beyond what international law allows and keeps the
+seas open with a smaller number of destroyers (DDG) on presence and freedom-of-navigation patrols
+\citep{helmus2024,green2017}. \new{\textbf{The decisions:}} every two days, each side decides \emph{where} to station its ships on a network of
+zones and \emph{how} to act there: patrol (P) or assert (A: shadowing, close maneuvering, querying and warning, and,
+for the U.S.\ only, freedom-of-navigation operations). \new{In our game Blue is the United States with Japan and
+the Philippines, and Red is China with North Korea (\S\ref{sec:setup}).}
+
+\textbf{Why strategic interaction \new{matters}:}
+control of a zone depends on the ratio of local forces, so each side's best allocation depends on the other's.
+Escalation risk is shared. Incidents need both sides present, and war costs both. Neither side sees the other's
+entire fleet disposition, only forces present where they also maintain forces.
+
+\textbf{Research questions:}
+\begin{enumerate}[label=\textbf{RQ\arabic*.}]
+\item \emph{Control vs.\ war risk.} Each side caps how much incident risk it will accept each period (its risk
+budget $\varepsilon_i$). How much more control does a side gain by accepting more risk, how much more likely does
+war become, and what risk level does each side pick when it knows the other side is picking too?
+\item \emph{Game theory vs.\ rules of thumb.} Does a side that plans with game theory (best responses,
+equilibrium or maximin plans) do better than one that follows simple rules or moves at random? Can both sides
+keep patrolling over many periods because asserting once would end the truce and push both into riskier play from
+then on?
+\item \emph{Weather and redesign.} Does the plan or Blue redesign that works best in normal weather still work
+best across calm, typhoon and extreme weather scenarios, both on average and in the worst scenario?
+\begin{newtext}
+\item \emph{Learning and adaptation.} Each side is unsure how assertive the other is, and neither may see how close
+the crisis is to war. What is it worth to learn the opponent's behavior from sightings, which learning rule does best,
+and what does not seeing the escalation level cost?
+\item \emph{Contested conditions and resilient design.} Which Red attacks (jamming, a coast guard blockade, deception)
+hurt Blue, and does the Blue redesign that is best in nominal conditions stay best under attack?
+\end{newtext}
+\end{enumerate}
+\textbf{Outcomes (averaged over 200 simulated games per setup):} Blue's value-weighted control share
+$\bar c_\B=\frac1\tau\sum_t\sum_{v}V^\B_v c^t_v/\sum_v V^\B_v\in[-1,1]$, war rate and payoffs $u_\B,u_\Rd$. For RQ3,
+also expected and worst-case payoff over $\omega$. \new{For RQ4, also regret and belief error.}
+
+\begin{newtext}
+\textbf{What changed since Workshop 1 and how we used the feedback:} the Workshop 1 feedback endorsed our plan for
+Workshop 2, so this report carries out most of it. The game now lasts one year ($T=180$) instead of four months, with
+multinational fleets (\S\ref{sec:setup}) and readiness (\S\ref{sec:readiness}). Each side can learn the opponent's
+assertiveness with Bayesian beliefs, and the escalation level can be hidden (\S\ref{sec:learn}). Three Red attacks are
+measured against every Blue design (\S\ref{sec:contested}, \S\ref{sec:design}), and de-escalation measures, free in
+Workshop 1, now get a break-even cost (\S\ref{sec:tradeoffs}). The weather scenarios that Prof.\ Sapsis asked for are
+kept as the non-adversarial disruption (\S\ref{sec:weather}). Every result is rerun on the new model, about 28{,}000
+simulated games in all.
+\end{newtext}
+
