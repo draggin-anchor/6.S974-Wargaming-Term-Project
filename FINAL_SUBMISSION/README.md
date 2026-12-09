@@ -22,6 +22,7 @@ Sean Bowman, Tate Murphy, Matthew Newell. 6.S974 / 2.S988 / 1.S980 Games, Learni
 | `code/results_w2/` | The results used in the report: tables, figures and the 12,400 stored games of the main suite |
 | `code/cluster/` | Slurm scripts for the runs made on MIT's Engaging cluster |
 | `slides/presenter-notes.pdf` | One-page speaker sheet that goes with the slides |
+| `slides/SEAN_`, `TATE_` and `MATTHEW_PRESENTATION_CRIB_SHEET.pdf` | One per speaker: a page of talking points for that speaker's slides, then a study appendix |
 
 ## Run the prototype
 
