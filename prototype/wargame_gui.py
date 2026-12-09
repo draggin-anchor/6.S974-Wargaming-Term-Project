@@ -1,15 +1,17 @@
 #!/usr/bin/env python3
 """
 wargame_gui.py -- Maritime gray-zone wargame prototype
-6.S974 Games, Learning, and Security -- Workshop 1 (Deliverable 2)
+6.S974 Games, Learning, and Security -- Final report (Workshop 2, Deliverable 3)
 
-Two players compete for control of contested maritime nodes in the Western
-Pacific while managing escalation risk:
+Two coalitions compete for control of eight contested maritime zones inside the
+First Island Chain while managing escalation risk:
 
-    I = {B (Blue, US Navy), R (Red, PRC)}
-    K_B = {DDG}            K_R = {PLAN, CCG}   (CCG = coast guard / maritime militia)
+    I = {B (Blue: United States, Japan, Philippines), R (Red: China, North Korea)}
+    K_B = 8 ship types     K_R = 6 ship types   (navy or coast guard, see SHIP_TYPES;
+                                                 coast guard includes maritime militia)
+    One game ship stands for three real ships of its type (see FLEET and HULL_SCALE).
 
-Notation used throughout the code (matches the Workshop 1 report):
+Notation used throughout the code (matches Section 3 of the final report):
 
     x_{k,v}^t   ships of type k at node v (individual Ship objects are kept)
     d           endurance of a ship (periods of sea time remaining), max D_k
@@ -19,31 +21,43 @@ Notation used throughout the code (matches the Workshop 1 report):
     p_{i,v}     posture of player i at node v: 'P' (patrol/presence) or 'A' (assert)
     S_{i,v}     local strength, phi_v instantaneous share, h_v incident hazard
     g_i^t       stage payoff, u_i discounted total payoff
+    b_i(e)      player i's belief that ell = e when the level is hidden (EscalationBelief)
 
 Sequence of play in each period (see Game.step):
     0. Nature draws the sea state of each region (weather scenario omega)
-    1. observations  2. simultaneous moves + postures  3. moves resolve (movement budget)
+    1. observations  2. simultaneous moves + postures (forced returns for endurance,
+       maintenance and engineering casualties are fixed first)
+    3. moves resolve (movement budget); endurance, readiness and oilers update
     4. strength / control update  5. incidents + escalation  6. stage payoff
     7. termination (war when ell reaches L, or t = T)
+    8. each side's belief over the escalation level updates (used when it is hidden)
 
 Methods used:
     * per-period best response = mixed-integer program, solved with
-      gurobipy (policy 'mip_br');
+      gurobipy (policy 'mip_br', class MIPBRPolicy: ship flows and strength levels);
     * template game in strategic form: best responses, iterated elimination of
       strictly dominated strategies, pure Nash equilibria, maximin LP and
-      correlated-equilibrium LP;
+      correlated-equilibrium LP (class MetaGame);
     * weather as Nature's scenario omega with probabilities, evaluated by
-      expected and worst-case (robust) performance.
+      expected and worst-case (robust) performance;
+    * learning: a Bayesian belief over a hidden escalation level (--hidden, class
+      EscalationBelief), and in learning.py Beta beliefs about how often the opponent
+      asserts, with myopic, committed, Thompson and optimistic choice rules;
+    * contested conditions: Red attacks (--attacks jamming, blockade, deception)
+      against Blue designs D0-D3 (--design).
 
 The simulator itself uses only the Python standard library.  gurobipy is
 imported lazily and is needed only for 'mip_br', 'maximin' and the LP parts of
 --equilibrium.  tkinter is imported lazily inside launch_gui().
 
     python3 wargame_gui.py                       # GUI
-    python3 wargame_gui.py --batch --blue mip_br --red mip_br --weather nominal --seeds 100
+    python3 wargame_gui.py --batch --blue greedy_br --red moderate --weather nominal --seeds 20
     python3 wargame_gui.py --equilibrium         # template game analysis
     python3 wargame_gui.py --trace --seed 3 --T 10
-    python3 experiments.py all                   # every table/figure in the report
+    RESULTS=results_w2 STORED_ONLY=1 python3 experiments.py frontier riskgame policies weather designs
+                                                 # rebuild the report's tables from the stored games
+
+README.md lists every option and explains how to read the output.
 """
 
 import argparse
@@ -1550,8 +1564,8 @@ class MIPBREnumPolicy(Policy):
     flow version (MIPBRPolicy) on the Workshop 1 fleet.  It cannot be built for the
     Workshop 2 fleets: the option list per zone is 2 * prod_k (A_k,v + 1).
 
-    Exact per-period best response: the mixed-integer program of Section 3 of
-    the report, solved with gurobipy.
+    Exact per-period best response: the mixed-integer program of Section 4.1 of
+    the final report, solved with gurobipy.
 
     Given the believed opponent counts x_hat (and last-seen postures) and the
     current sea state, choose binary moves y_{s,w} (ship s goes to node w, one
@@ -1660,7 +1674,7 @@ def eval_strength(P, design, ell, me, R_own, theta_own, post_me, opp_cnt, post_o
 
 
 class MIPBRPolicy(MIPBREnumPolicy):
-    """Workshop 2 best-response MIP (report section 3.8): the same decision problem as the
+    """Workshop 2 best-response MIP (final report Section 4.1 and Appendix C): the same decision problem as the
     Workshop 1 program, written with ship flows and strength levels so it scales to
     many ship types.
 
@@ -2285,7 +2299,7 @@ def launch_gui():
     EPS_CHOICES = ['0.02', '0.05', '0.1', '0.15', '0.25', '0.4']
     DESIGN_LABELS = {
         'D0': 'D0 Baseline',
-        'D1': 'D1 Extra port in Philippines (dispersed basing)',
+        'D1': 'D1 Allied ports open to U.S. ships (dispersed basing)',
         'D2': 'D2 Extra surveillance (redundant sensing)',
         'D3': 'D3 De-escalation measures',
     }
@@ -3056,7 +3070,7 @@ def main(argv=None):
     ap.add_argument('--attacks', default='', help='comma-separated subset of ' + ','.join(ATTACKS) + ' (Workshop 2)')
     ap.add_argument('--seed', type=int, default=0, help='seed for --trace (and first seed of a batch)')
     ap.add_argument('--seeds', type=int, default=100, help='number of seeds for --batch')
-    ap.add_argument('--T', type=int, default=None, help='horizon in periods (default 60)')
+    ap.add_argument('--T', type=int, default=None, help='horizon in periods (default 180; 10 with --trace)')
     ap.add_argument('--hidden', action='store_true',
                     help='hide the escalation level from both sides (they act on a belief built from incidents)')
     ap.add_argument('--filter', default=None, choices=('F0', 'F1', 'F1x'),

@@ -1,20 +1,23 @@
 #!/usr/bin/env python3
 """
-experiments.py -- every number, table and figure in the Workshop 1 report.
+experiments.py -- the main suite of the final report: template game, RQ1, RQ2, weather and designs
+(Sections 4.3 to 4.5, 6.1 and 7.2).  Set RESULTS=results_w2 to work in the final results folder,
+and STORED_ONLY=1 to summarize the stored games without playing new ones.
 
-    python3 experiments.py all          # everything (about 15 minutes on 4 cores)
-    python3 experiments.py chicken      # Section 4.1: local 2x2 posture game
-    python3 experiments.py template     # Section 4.2: template game (dominance, NE, LPs)
-    python3 experiments.py gap          # Section 4.3: greedy heuristic vs exact MIP
+    python3 experiments.py all          # everything (unstored games are played live: hours with MIP-BR)
+    python3 experiments.py chicken      # Section 4.3: local 2x2 posture game
+    python3 experiments.py template     # Section 4.3: template game (dominance, NE, LPs)
+    python3 experiments.py gap          # Section 4.5: greedy heuristic vs exact MIP
     python3 experiments.py frontier     # RQ1: control vs war-risk frontier over eps_B
     python3 experiments.py riskgame     # RQ1: the 3x3 risk-budget game
     python3 experiments.py policies     # RQ2: policy comparison
-    python3 experiments.py weather      # RQ3: robustness to weather scenarios
-    python3 experiments.py designs      # RQ3: resilient designs under weather
+    python3 experiments.py weather      # RQ3 (Section 6.1): robustness to weather scenarios
+    python3 experiments.py designs      # RQ3 (Section 7.2): resilient designs under weather
     python3 experiments.py seedcheck    # Workshop 2: how many games each comparison needs
     python3 experiments.py mipcheck     # Workshop 2: flow MIP vs Workshop 1 MIP on the Workshop 1 fleet
 
-Results are written to results/ (CSV + markdown) and figures to results/figures/.
+Results are written to RESULTS/ (CSV + markdown) and figures to RESULTS/figures/ (default results/,
+the Workshop 1 folder).
 Every configuration is run on the same seeds 0..SEEDS-1, and Nature's weather
 draws use a separate random stream, so all policies face identical weather
 sequences (common random numbers).  Uncertainty is reported as the standard
@@ -133,7 +136,7 @@ def pm(s, key='blue_mean', se='blue_se', fmt='.1f'):
 
 
 # ---------------------------------------------------------------------------
-# Section 4.1: a 2x2 posture game cut out of the template game
+# Section 4.3: a 2x2 posture game cut out of the template game
 # ---------------------------------------------------------------------------
 def chicken():
     """Fix the force splits of the pure NE that the 'equilibrium' policy plays (Workshop 1: Blue
@@ -205,7 +208,7 @@ def chicken():
 
 
 # ---------------------------------------------------------------------------
-# Section 4.2: template game
+# Section 4.3: template game
 # ---------------------------------------------------------------------------
 def template():
     import io
@@ -217,7 +220,7 @@ def template():
 
 
 # ---------------------------------------------------------------------------
-# Section 4.3: greedy heuristic vs exact MIP (optimality gap)
+# Section 4.5: greedy heuristic vs exact MIP (optimality gap)
 # ---------------------------------------------------------------------------
 def _gap_game(seed):
     """One mip_br vs mip_br game; at each Blue decision, (J_MIP, J_greedy, risk_MIP, risk_greedy, budget)."""
@@ -486,7 +489,7 @@ def seedcheck():
 
 
 # ---------------------------------------------------------------------------
-# Workshop 2: check the flow MIP (report section 3.8) against the Workshop 1 MIP
+# Workshop 2: check the flow MIP (final report Section 4.1, Appendix C) against the Workshop 1 MIP
 # ---------------------------------------------------------------------------
 def use_workshop1_fleet():
     """Switch the model to the Workshop 1 fleet (10 DDG; 8 PLAN, 6 CCG), the largest
